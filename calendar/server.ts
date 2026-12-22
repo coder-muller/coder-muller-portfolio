@@ -101,8 +101,11 @@ const history: Entry[] = []
 // A semana de exemplo, sempre a semana atual
 // ---------------------------------------------------------------------------
 
-const today = new Date()
-const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay() + 1)
+function thisMonday() {
+  const today = new Date()
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay() + 1)
+}
+let monday = thisMonday()
 const at = (day: number, hour: number) =>
   new Date(
     monday.getFullYear(),
@@ -177,6 +180,7 @@ const MEET = 'https://meet.google.com/abc-defg-hij'
 
 /** Volta tudo ao começo, com os mesmos identificadores. */
 export function reset() {
+  monday = thisMonday() // a aba pode ter ficado aberta de uma semana para a outra
   rows.length = 0
   history.length = 0
   sequence = 0
