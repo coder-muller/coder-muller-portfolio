@@ -6,6 +6,7 @@ import type { Duo as DuoText } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
 import Digit from './Digit'
 import Duo from './Duo'
+import Picture from './Picture'
 
 type Demo = { active: boolean; still: boolean }
 
@@ -289,7 +290,14 @@ function Product({ active, still }: Demo) {
       aria-hidden
     >
       <div className="craft-app">
-        <img src="/work/turner-portrait.webp" alt="" draggable={false} />
+        <Picture
+          name="/work/turner-portrait"
+          widths={[600, 1000]}
+          sizes="(max-width: 767px) 90vw, 290px"
+          alt=""
+          loading="lazy"
+          draggable={false}
+        />
         <div>
           <strong>{app.name}</strong>
           <p>{app.line}</p>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { EMAIL, socials } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
+import Picture from './Picture'
 
 export default function Contact() {
   const { t } = useLocale()
@@ -34,7 +35,15 @@ export default function Contact() {
   return (
     <section id="contact" className="contact">
       <div className="canvas dusk" onPointerMove={light} onPointerLeave={rest}>
-        <img src="/work/turner-dusk.webp" alt="" loading="lazy" className="art" />
+        <Picture
+          name="/work/turner-dusk"
+          widths={[1200, 1760, 2400]}
+          phone={912}
+          sizes="max(100vw, 1750px)"
+          alt=""
+          loading="lazy"
+          className="art"
+        />
         <span className="glow" aria-hidden />
         <div className="dusk-text">
           <h2>{t.contact.title[0]}</h2>

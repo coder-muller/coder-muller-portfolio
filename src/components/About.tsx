@@ -1,4 +1,5 @@
 import { useLocale } from '../i18n/locale'
+import Picture from './Picture'
 
 export default function About() {
   const { t } = useLocale()
@@ -6,7 +7,15 @@ export default function About() {
   return (
     <section id="about" className="about wrap">
       <div className="portrait">
-        <img src="/me.webp" alt={t.about.photo} width="1000" height="1250" loading="lazy" />
+        <Picture
+          name="/me"
+          widths={[600, 1000]}
+          sizes="(max-width: 767px) 92vw, 490px"
+          alt={t.about.photo}
+          width="1000"
+          height="1250"
+          loading="lazy"
+        />
       </div>
       <div className="about-text">
         <div>
