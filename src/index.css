@@ -1,5 +1,21 @@
 @import 'tailwindcss' source('./');
 
+/* Só as letras que aparecem: o rabisco usa minúsculas (ver `craft.notes`), e o
+   código de barras, algarismos. Recortes de @fontsource-variable, licença OFL. */
+@font-face {
+  font-family: 'Caveat Variable';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/caveat.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist Mono Variable';
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/geist-mono-digits.woff2') format('woff2');
+}
+
 :root {
   --page: #ffffff;
   --ink: #111111;
