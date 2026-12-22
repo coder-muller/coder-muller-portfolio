@@ -745,6 +745,10 @@ function answer({ method, path, query, body }: Request): unknown {
   throw new Failure(404, 'NOT_FOUND')
 }
 
+// `Response.json` só existe a partir do Safari 17
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
 const network = window.fetch.bind(window)
 window.fetch = async (input, init) => {
   const request = new Request(input instanceof URL ? input.href : input, init)
@@ -761,11 +765,11 @@ window.fetch = async (input, init) => {
       query: url.searchParams,
       body: text ? JSON.parse(text) : {},
     })
-    // uma cópia, como a rede faria: a tela nunca segura os dados do servidor
-    return Response.json(JSON.parse(JSON.stringify(result)))
+    // em texto, como a rede faria: a tela nunca segura os dados do servidor
+    return json(result)
   } catch (error) {
     if (!(error instanceof Failure)) throw error
-    return Response.json({ code: error.code, message: error.code }, { status: error.status })
+    return json({ code: error.code, message: error.code }, error.status)
   }
 }
 
