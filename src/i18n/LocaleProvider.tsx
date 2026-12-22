@@ -9,9 +9,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale === 'pt' ? 'pt-BR' : 'en'
     document.title = t.meta.title
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', t.meta.description)
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description)
   }, [locale, t])
 
   const value = useMemo(
