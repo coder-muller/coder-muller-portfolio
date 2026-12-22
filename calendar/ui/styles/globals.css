@@ -1,0 +1,535 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/funnel-sans";
+@import "@fontsource-variable/funnel-display";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+@source "../**/*.{ts,tsx}";
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Funnel: one family in two cuts. Sans carries the interface; Display, drawn
+     tighter for large sizes, sets page titles and big figures only. */
+  --font-sans: "Funnel Sans Variable", sans-serif;
+  --font-display: "Funnel Display Variable", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-calendar-now: var(--calendar-now);
+  --color-event-blue: var(--event-blue);
+  --color-event-teal: var(--event-teal);
+  --color-event-green: var(--event-green);
+  --color-event-amber: var(--event-amber);
+  --color-event-orange: var(--event-orange);
+  --color-event-rose: var(--event-rose);
+  --color-event-lilac: var(--event-lilac);
+  --color-event-stone: var(--event-stone);
+}
+
+/*
+ * Motion tokens. One easing family everywhere: a strong ease-out (starts
+ * fast, settles softly). Only transform and opacity move, except the auth
+ * stage height, which Motion animates in the same family. `--rise` is the
+ * distance an element travels, and `--motion-scale` (0 under reduced motion)
+ * turns every rise into a plain fade without touching the call sites.
+ */
+@theme {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  /* iOS-like drawer curve: panels that slide in from an edge. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-rise: rise 240ms var(--ease-out-strong) backwards;
+  --animate-quiet-fade: quiet-fade 150ms var(--ease-out-strong) backwards;
+  --animate-message-in: message-in 150ms var(--ease-out-strong) backwards;
+  --animate-shake: shake 300ms var(--ease-out-strong);
+
+  /* The one entrance of an auth page (see auth-motion.ts for the timeline). */
+  --animate-entrance-mark: rise 220ms var(--ease-out-strong) backwards;
+  --animate-entrance-lead: rise 260ms var(--ease-out-strong) backwards;
+  --animate-entrance-support: rise 240ms var(--ease-out-strong) 60ms backwards;
+  --animate-entrance-footer: quiet-fade 180ms var(--ease-out-strong) 120ms
+    backwards;
+  --animate-entrance-reduced: quiet-fade 150ms var(--ease-out-strong) backwards;
+
+  /* Calendar: a period change slides the grid in from the side it came from;
+     a popover or ghost block pops in from slightly smaller. */
+  --animate-slide-in-next: slide-in-next 220ms var(--ease-out-strong) backwards;
+  --animate-slide-in-prev: slide-in-prev 220ms var(--ease-out-strong) backwards;
+  --animate-pop-in: pop-in 160ms var(--ease-out-strong) backwards;
+  /* A strip that drifts sideways forever: its content is doubled, so moving
+     by half its width lands on an identical frame. Constant motion, linear. */
+  --animate-marquee: marquee 48s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  /* A text caret's blink: on, then off, no fade. */
+  --animate-caret: caret 1s steps(1) infinite;
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* One ring sent out by a live mark when its data changed: it grows and
+     fades once, never loops. Gone under reduced motion. */
+  --animate-live-ring: live-ring 700ms var(--ease-out-strong) forwards;
+
+  @keyframes live-ring {
+    from {
+      opacity: calc(0.6 * var(--motion-scale, 1));
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(3.2);
+    }
+  }
+
+  /* A time bar that runs out once, at constant speed. Callers pause it with
+     animation-play-state, so it resumes where it stopped. */
+  --animate-drain: drain 12s linear forwards;
+
+  @keyframes drain {
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes slide-in-next {
+    from {
+      opacity: 0;
+      transform: translateX(calc(16px * var(--motion-scale, 1)));
+    }
+  }
+
+  @keyframes slide-in-prev {
+    from {
+      opacity: 0;
+      transform: translateX(calc(-16px * var(--motion-scale, 1)));
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(calc(1 - 0.04 * var(--motion-scale, 1)));
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--rise, 8px) * var(--motion-scale, 1)));
+    }
+  }
+
+  @keyframes quiet-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes message-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(2px * var(--motion-scale, 1)));
+    }
+  }
+
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-6px);
+    }
+    40% {
+      transform: translateX(5px);
+    }
+    60% {
+      transform: translateX(-3px);
+    }
+    80% {
+      transform: translateX(2px);
+    }
+  }
+}
+
+/*
+ * Neutral, Vercel/Linear-style: zero-chroma greys on an off-white page with
+ * white cards, ink as the only emphasis. Colour belongs to data alone:
+ * calendar events take pastels of one lightness and chroma so none of them
+ * shouts, and the now line is a soft coral from the same family.
+ *
+ * Events have two palettes of the same eight hues. The pastels above are the
+ * default ("soft"); a space may choose "vivid" (see the vivid block after
+ * `.dark`): firmer chroma, still one lightness family per theme, so calendars
+ * tell apart at a glance without the interface turning loud. Ink on a solid
+ * vivid colour stays above 5.4:1 in light and 6.9:1 in dark, and event text
+ * (ink on the 30% / 26% vivid tint) above 11:1 and 5:1.
+ */
+:root {
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.205 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.961 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.961 0 0);
+  --muted-foreground: oklch(0.51 0 0);
+  --accent: oklch(0.961 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.94 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.961 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.94 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --calendar-now: oklch(0.66 0.12 25);
+}
+
+.dark {
+  --background: oklch(0.135 0 0);
+  --foreground: oklch(0.946 0 0);
+  --card: oklch(0.175 0 0);
+  --card-foreground: oklch(0.946 0 0);
+  --popover: oklch(0.175 0 0);
+  --popover-foreground: oklch(0.946 0 0);
+  --primary: oklch(0.946 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.25 0 0);
+  --secondary-foreground: oklch(0.946 0 0);
+  --muted: oklch(0.25 0 0);
+  --muted-foreground: oklch(0.709 0 0);
+  --accent: oklch(0.25 0 0);
+  --accent-foreground: oklch(0.946 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.27 0 0);
+  --input: oklch(0.33 0 0);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.135 0 0);
+  --sidebar-foreground: oklch(0.946 0 0);
+  --sidebar-accent: oklch(0.25 0 0);
+  --sidebar-accent-foreground: oklch(0.946 0 0);
+  --sidebar-border: oklch(0.27 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
+  --calendar-now: oklch(0.74 0.11 25);
+}
+
+/*
+ * Event colours, soft (the default). Also on `data-event-palette="soft"`, so
+ * a soft preview inside a vivid page stays soft.
+ */
+:root,
+[data-event-palette="soft"] {
+  --event-blue: oklch(0.74 0.07 250);
+  --event-teal: oklch(0.74 0.07 200);
+  --event-green: oklch(0.74 0.07 150);
+  --event-amber: oklch(0.74 0.08 80);
+  --event-orange: oklch(0.74 0.08 50);
+  --event-rose: oklch(0.74 0.07 15);
+  --event-lilac: oklch(0.74 0.07 300);
+  --event-stone: oklch(0.74 0.02 70);
+  /* Opacity of an event's tinted surface over the card. */
+  --event-tint: 20%;
+}
+
+.dark,
+.dark [data-event-palette="soft"],
+.dark[data-event-palette="soft"] {
+  --event-blue: oklch(0.76 0.065 250);
+  --event-teal: oklch(0.76 0.065 200);
+  --event-green: oklch(0.76 0.065 150);
+  --event-amber: oklch(0.76 0.075 80);
+  --event-orange: oklch(0.76 0.075 50);
+  --event-rose: oklch(0.76 0.065 15);
+  --event-lilac: oklch(0.76 0.065 300);
+  --event-stone: oklch(0.76 0.02 70);
+  --event-tint: 18%;
+}
+
+/*
+ * Vivid event colours. An attribute, not a class on <html>, so it works on any
+ * element: the app shell sets it on <html> for the whole space, while the
+ * onboarding step and the settings preview set it on their own container.
+ * The light set comes first and the dark one is more specific, so dark wins
+ * under `.dark` whichever element carries the attribute.
+ */
+[data-event-palette="vivid"] {
+  --event-blue: oklch(0.66 0.15 250);
+  --event-teal: oklch(0.68 0.11 200);
+  --event-green: oklch(0.68 0.15 150);
+  --event-amber: oklch(0.76 0.15 80);
+  --event-orange: oklch(0.69 0.16 50);
+  --event-rose: oklch(0.67 0.16 15);
+  --event-lilac: oklch(0.66 0.15 300);
+  --event-stone: oklch(0.66 0.03 70);
+  /* A firmer tint too: the hue alone barely shows at 20%. */
+  --event-tint: 30%;
+}
+
+.dark [data-event-palette="vivid"],
+.dark[data-event-palette="vivid"] {
+  --event-blue: oklch(0.72 0.13 250);
+  --event-teal: oklch(0.74 0.1 200);
+  --event-green: oklch(0.74 0.14 150);
+  --event-amber: oklch(0.8 0.14 80);
+  --event-orange: oklch(0.74 0.14 50);
+  --event-rose: oklch(0.73 0.14 15);
+  --event-lilac: oklch(0.72 0.13 300);
+  --event-stone: oklch(0.72 0.03 70);
+  --event-tint: 26%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-scale: 0;
+  }
+}
+
+/*
+ * App density. Fields and buttons are sized h-11 (44px) so every one is a
+ * comfortable touch target. Inside the signed-in app (`data-density` on
+ * <html>), a desktop pointer does not need that: the same controls settle at
+ * 36px with 14px text, like the rest of the interface. Touch keeps 44px.
+ * Unlayered on purpose, so it wins over the utilities that set the height.
+ */
+@media (pointer: fine) and (min-width: 48rem) {
+  :root[data-density="compact"] [class~="h-11"] {
+    height: 2.25rem;
+  }
+  /* A 14px corner on a 36px field reads as a pill; keep the 10px base. */
+  :root[data-density="compact"] [class~="h-11"][class~="rounded-xl"] {
+    border-radius: var(--radius);
+  }
+  :root[data-density="compact"]
+    :is(input, textarea):is([class~="text-base"], [class*="max-md:text-base"]) {
+    font-size: 0.875rem;
+  }
+}
+
+/*
+ * A touch screen zooms the page when a field under 16px takes focus and does
+ * not zoom back. Unlayered on purpose, so it wins over `text-sm` utilities;
+ * the compact-density rule above only applies to a fine pointer, so the two
+ * never meet.
+ */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/*
+ * The event sheet's deck: the history opens as a second card dealt over the
+ * event (see event-sheet-deck.tsx, which sets `data-covered` on the card
+ * underneath and `data-open` on the one dealt). Everything is a transition on
+ * those attributes, never a keyframe, so opening and going back can be spammed
+ * and each press retargets from where the card is. The card in is the lead
+ * (360ms); the event stepping back moves with it on the same curve; going back
+ * is the same paths all at once, shorter (240ms). `--motion-scale` is 0 under
+ * reduced motion: no travel and no step back, so the card only crossfades (150ms) while
+ * the event's dim keeps its own 240ms / 340ms.
+ */
+@layer components {
+  /* Floating sheet: the event steps back to the left, its content dims. */
+  .deck-base {
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-out-strong);
+    &[data-covered] {
+      transform: translateX(calc(-1.25rem * var(--motion-scale, 1)))
+        scale(calc(1 - 0.04 * var(--motion-scale, 1)));
+      transition-duration: 360ms;
+    }
+  }
+  .deck-dim {
+    transition: opacity 240ms var(--ease-out-strong);
+  }
+  .deck-base[data-covered] > .deck-dim {
+    opacity: 0.45;
+  }
+
+  /* Floating sheet: the history card comes in from the right edge. */
+  .deck-top {
+    transition:
+      transform 240ms var(--ease-out-strong),
+      opacity 150ms var(--ease-out-strong);
+    &:not([data-open]) {
+      transform: translateX(calc((100% + 1rem) * var(--motion-scale, 1)));
+      opacity: var(--motion-scale, 1);
+    }
+    &[data-open] {
+      transition-duration: 360ms, 150ms;
+    }
+  }
+  @starting-style {
+    .deck-top[data-open] {
+      transform: translateX(calc((100% + 1rem) * var(--motion-scale, 1)));
+      opacity: var(--motion-scale, 1);
+    }
+  }
+
+  /* Phone drawer: a native push. The event parallaxes left and dims. */
+  .deck-under {
+    transition:
+      transform 240ms var(--ease-drawer),
+      opacity 240ms var(--ease-drawer);
+    &[data-covered] {
+      transform: translateX(calc(-24% * var(--motion-scale, 1)));
+      opacity: 0.45;
+      transition-duration: 340ms;
+    }
+  }
+  .deck-layer {
+    transition:
+      transform 240ms var(--ease-drawer),
+      opacity 150ms var(--ease-out-strong);
+    &:not([data-open]) {
+      transform: translateX(calc(100% * var(--motion-scale, 1)));
+      opacity: var(--motion-scale, 1);
+    }
+    &[data-open] {
+      transition-duration: 340ms, 150ms;
+    }
+  }
+  @starting-style {
+    .deck-layer[data-open] {
+      transform: translateX(calc(100% * var(--motion-scale, 1)));
+      opacity: var(--motion-scale, 1);
+    }
+  }
+}
+
+/* A quiet diagonal hatch for non-working days (weekend columns). */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--border) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+    font-synthesis: none;
+    /* No grey flash on tap: every control has its own pressed state. */
+    -webkit-tap-highlight-color: transparent;
+    /* No font inflation when a phone rotates to landscape. */
+    -webkit-text-size-adjust: 100%;
+  }
+  html,
+  body {
+    /* The app owns its scroll containers: no pull-to-refresh or page bounce. */
+    overscroll-behavior: none;
+  }
+  button,
+  a,
+  [role="button"] {
+    /* Fires the click at once instead of waiting for a double-tap zoom. */
+    touch-action: manipulation;
+  }
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="checkbox"],
+  [role="menuitem"] {
+    /* Controls are not content: a long press must not select the label. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  h1 {
+    @apply font-display tracking-tight;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Event peek description: the last clamped line fades out, and the fade
+   eases to nothing as the text opens. Registered as a length so it can
+   transition. Timing matches the height animation in peek-description.tsx. */
+@property --peek-fade-h {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1.25em;
+}
+
+.peek-desc-fade {
+  --peek-fade-h: 1.25em;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--peek-fade-h)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - var(--peek-fade-h)),
+    transparent
+  );
+  transition: --peek-fade-h 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.peek-desc-fade[data-open="true"] {
+  --peek-fade-h: 0px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek-desc-fade {
+    transition: none;
+  }
+}

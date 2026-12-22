@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#0e0c0b" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f8f6f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="color-scheme" content="dark light" />
     <script>
       try {
@@ -13,31 +13,40 @@
         if (theme === 'light' || theme === 'dark') {
           document.documentElement.dataset.theme = theme
           document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-            m.setAttribute('content', theme === 'light' ? '#f8f6f3' : '#0e0c0b')
+            m.setAttribute('content', theme === 'light' ? '#ffffff' : '#111111')
           })
+        }
+        // a página vem pronta em português: em inglês, espera ser traduzida
+        if (localStorage.getItem('locale') === 'en') {
+          document.documentElement.classList.add('translating')
         }
       } catch (e) {}
     </script>
-    <title>Guilherme Müller, tecnologia sob medida para o seu negócio</title>
+    <style>
+      .translating #root {
+        visibility: hidden;
+      }
+    </style>
+    <title>Guilherme Müller, software sob medida para empresas</title>
     <meta
       name="description"
-      content="Desenvolvedor que cria sistemas, aplicativos e sites que resolvem problemas reais. Criador do Moment, Müller Ledger e Light Notch."
+      content="Desenvolvedor de sistemas, aplicativos e sites sob medida. Müller Calendar, CGM Checkout e Light Notch."
     />
     <meta name="author" content="Guilherme Müller" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:site_name" content="Guilherme Müller" />
-    <meta property="og:title" content="Guilherme Müller, tecnologia sob medida para o seu negócio" />
+    <meta property="og:title" content="Guilherme Müller, software sob medida para empresas" />
     <meta
       property="og:description"
-      content="Tecnologia sob medida para o seu negócio. Sistemas, aplicativos e sites que resolvem problemas reais."
+      content="Sistemas, aplicativos e sites sob medida para empresas."
     />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Guilherme Müller, tecnologia sob medida para o seu negócio" />
+    <meta name="twitter:title" content="Guilherme Müller, software sob medida para empresas" />
     <meta
       name="twitter:description"
-      content="Tecnologia sob medida para o seu negócio. Sistemas, aplicativos e sites que resolvem problemas reais."
+      content="Sistemas, aplicativos e sites sob medida para empresas."
     />
     <script type="application/ld+json">
       {

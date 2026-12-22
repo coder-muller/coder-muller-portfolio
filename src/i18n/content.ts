@@ -1,418 +1,351 @@
 export type Locale = 'pt' | 'en'
 
-export type SectionId = 'top' | 'about' | 'projects' | 'services' | 'stack' | 'contact'
-
-export type ProjectId = 'ledger' | 'moment' | 'lightnotch'
-
-export type Project = {
-  id: ProjectId
-  name: string
-  href: string
-  linkLabel: string
-  status: string
-  live: boolean
-  year: string
-  tagline: string
-  description: string
-  stack: string[]
-}
-
-export type Service = {
-  id: 'saas' | 'custom' | 'web' | 'dashboards'
-  title: string
-  body: string
-}
-
-export type Stat = {
-  value: number
-  suffix?: string
-  label: string
-  detail: string
-}
+/** Texto em dois tons: a primeira parte em preto, a continuação em cinza. */
+export type Duo = [string, string]
 
 export type Dictionary = {
   meta: { title: string; description: string }
-  sections: Record<SectionId, string>
   nav: {
-    items: { id: SectionId; label: string }[]
-    cta: string
-    menu: string
-    close: string
-    openMenu: string
-    closeMenu: string
-    language: string
     skip: string
+    work: string
+    services: string
+    contact: string
+    language: string
     themeLight: string
     themeDark: string
   }
-  hero: {
-    headline: [string, string]
-    subtext: string
-    primary: string
-    secondary: string
-  }
-  about: {
-    manifesto: string
-    stats: Stat[]
-  }
-  projects: {
-    title: string
-    items: Project[]
+  hero: { title: Duo; cta: string; work: string }
+  work: {
+    calendar: { text: Duo; link: string; alt: string }
+    checkout: {
+      text: Duo
+      link: string
+      alt: string
+      items: [string, string, string]
+      stock: (n: number) => string
+      total: string
+      /** título e detalhe de cada momento da venda */
+      pix: Duo
+      paid: Duo
+      note: Duo
+      /** o que a venda resolveu sozinha */
+      settled: [Duo, Duo, Duo]
+    }
+    notch: {
+      text: Duo
+      link: string
+      player: Record<
+        'open' | 'play' | 'pause' | 'back' | 'next' | 'shuffle' | 'repeat' | 'seek' | 'spotify',
+        string
+      >
+    }
   }
   services: {
-    title: string
-    items: Service[]
-    visuals: { flow: [string, string, string]; url: string }
+    title: Duo
+    items: [Duo, Duo, Duo, Duo]
+    night: { label: string; events: [string, string, string][] }
+    search: { query: string; results: [string, string][] }
+    sales: { label: string; days: string[] }
+    craft: {
+      name: string
+      line: string
+      plans: [string, string, string]
+      price: string
+      per: string
+      action: string
+      notes: { photo: string; name: string; plans: string[]; price: string; action: string }
+    }
   }
-  stack: {
-    title: string
-  }
-  contact: {
-    title: [string, string]
-    body: string
-    primary: string
-    copy: string
-    copied: string
-    socialLabel: string
-  }
-  footer: {
-    rights: string
-    backToTop: string
-  }
+  about: { photo: string; text: Duo; body: string; facts: [string, string][] }
+  contact: { title: Duo; write: string; copied: string }
+  credit: string
 }
 
 export const EMAIL = 'guilhermecoelhomuller@gmail.com'
 
-export const socials = [
-  { label: 'GitHub', handle: 'coder-muller', href: 'https://github.com/coder-muller' },
-  {
-    label: 'LinkedIn',
-    handle: 'guilherme-cmuller',
-    href: 'https://www.linkedin.com/in/guilherme-cmuller',
-  },
-  { label: 'Instagram', handle: '@coder.muller', href: 'https://instagram.com/coder.muller' },
-]
-
-export const stackRows: string[][] = [
-  ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Motion', 'shadcn/ui', 'TanStack Query'],
-  ['Node.js', 'Bun', 'PostgreSQL', 'Prisma', 'Drizzle', 'Better Auth', 'Stripe', 'Swift'],
-]
-
-const links = {
-  ledger: 'https://ledger.muller.sh',
-  moment: 'https://moment.muller.sh',
-  lightnotch: 'https://github.com/coder-muller/light-notch',
+export const LINKS = {
+  calendar: 'https://calendar.muller.sh',
+  checkout: 'https://cgmcheckout.com',
+  notch: 'https://github.com/coder-muller/light-notch',
 }
 
-export const LINKS = links
+export const socials = [
+  { label: 'GitHub', href: 'https://github.com/coder-muller', handle: 'coder-muller' },
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/guilherme-cmuller',
+    handle: 'guilherme-cmuller',
+  },
+  { label: 'Instagram', href: 'https://instagram.com/coder.muller', handle: '@coder.muller' },
+]
 
 const pt: Dictionary = {
   meta: {
-    title: 'Guilherme Müller, tecnologia sob medida para o seu negócio',
+    title: 'Guilherme Müller, software sob medida para empresas',
     description:
-      'Desenvolvedor que cria sistemas, aplicativos e sites que resolvem problemas reais. Criador do Moment, Müller Ledger e Light Notch.',
-  },
-  sections: {
-    top: 'Início',
-    about: 'Sobre',
-    projects: 'Projetos',
-    services: 'Serviços',
-    stack: 'Stack',
-    contact: 'Contato',
+      'Desenvolvedor de sistemas, aplicativos e sites sob medida. Müller Calendar, CGM Checkout e Light Notch.',
   },
   nav: {
-    items: [
-      { id: 'about', label: 'Sobre' },
-      { id: 'projects', label: 'Projetos' },
-      { id: 'services', label: 'Serviços' },
-      { id: 'contact', label: 'Contato' },
-    ],
-    cta: 'Vamos conversar',
-    menu: 'Menu',
-    close: 'Fechar',
-    openMenu: 'Abrir menu',
-    closeMenu: 'Fechar menu',
-    language: 'Idioma',
     skip: 'Pular para o conteúdo',
+    work: 'Trabalhos',
+    services: 'Serviços',
+    contact: 'Contato',
+    language: 'Switch to English',
     themeLight: 'Ativar modo claro',
     themeDark: 'Ativar modo escuro',
   },
   hero: {
-    headline: ['Tecnologia sob medida', 'para o seu negócio.'],
-    subtext:
-      'Eu sou o Guilherme e crio sistemas, aplicativos e sites que resolvem problemas reais.',
-    primary: 'Vamos conversar',
-    secondary: 'Ver projetos',
-  },
-  about: {
-    manifesto:
-      'Há mais de três anos desenvolvo sistemas para empresas de diferentes tamanhos. Meu trabalho é entender o problema, propor a solução mais adequada e entregar algo que a sua equipe consiga usar desde o primeiro dia.',
-    stats: [
-      {
-        value: 3,
-        suffix: '+',
-        label: 'anos de experiência',
-        detail: 'Criando sistemas, aplicativos e sites.',
-      },
-      {
-        value: 10,
-        suffix: '+',
-        label: 'projetos entregues',
-        detail: 'Em funcionamento e com usuários reais.',
-      },
-      {
-        value: 500,
-        suffix: '+',
-        label: 'clientes atendidos',
-        detail: 'Pessoas e empresas que usam o que desenvolvo.',
-      },
-      {
-        value: 4,
-        suffix: '+',
-        label: 'produtos próprios',
-        detail: 'Entre eles, Moment, Müller Ledger e Light Notch.',
-      },
+    title: [
+      'Desenvolvo sistemas, aplicativos e sites para empresas.',
+      'Do primeiro desenho ao uso no dia a dia.',
     ],
+    cta: 'Vamos conversar',
+    work: 'Ver trabalhos',
   },
-  projects: {
-    title: 'Alguns dos meus produtos.',
-    items: [
-      {
-        id: 'ledger',
-        name: 'Müller Ledger',
-        href: links.ledger,
-        linkLabel: 'Visitar ledger.muller.sh',
-        status: 'Beta',
-        live: false,
-        year: '2026',
-        tagline: 'Controle financeiro simples de registrar.',
-        description:
-          'Basta escrever “mercado 45,90” para registrar um gasto com categoria, carteira e data. Também funciona pelo Telegram e oferece relatórios por categoria e o saldo de cada carteira.',
-        stack: ['React', 'Elysia', 'Drizzle', 'Better Auth'],
+  work: {
+    calendar: {
+      text: [
+        'Müller Calendar.',
+        'A agenda da equipe em um só lugar, com acesso por membro e o histórico de cada evento.',
+      ],
+      link: 'calendar.muller.sh',
+      alt: 'Müller Calendar em uso: um cursor arrasta um evento, muda o calendário dele e cria outro',
+    },
+    checkout: {
+      text: [
+        'CGM Checkout.',
+        'Venda no balcão, estoque e nota fiscal em um só sistema, feito para o varejo brasileiro.',
+      ],
+      link: 'cgmcheckout.com',
+      alt: 'Uma venda no CGM Checkout: três produtos são lidos, o cliente paga com Pix e a NFC-e é autorizada.',
+      items: ['Café em grãos 500 g', 'Pão de queijo, 6 un.', 'Suco de uva 1 L, 2 un.'],
+      stock: (n) => `${n} em estoque`,
+      total: 'Total',
+      pix: ['Pague com Pix', 'Aguardando o pagamento'],
+      paid: ['Pago', 'Pix recebido'],
+      note: ['Venda concluída', 'Exemplo sem valor fiscal'],
+      settled: [
+        ['Pagamento recebido', 'Pix, na hora'],
+        ['Estoque atualizado', '9 unidades a menos'],
+        ['NFC-e autorizada', 'Nº 214, série 1'],
+      ],
+    },
+    notch: {
+      text: [
+        'Light Notch.',
+        'O Spotify no notch do MacBook. Nativo, leve e de código aberto. Pode mexer, este funciona.',
+      ],
+      link: 'Ver no GitHub',
+      player: {
+        open: 'Abrir o player',
+        play: 'Tocar',
+        pause: 'Pausar',
+        back: 'Voltar',
+        next: 'Próxima',
+        shuffle: 'Embaralhar',
+        repeat: 'Repetir',
+        seek: 'Posição da música',
+        spotify: 'Abrir no Spotify',
       },
-      {
-        id: 'moment',
-        name: 'Moment',
-        href: links.moment,
-        linkLabel: 'Visitar moment.muller.sh',
-        status: 'Em produção',
-        live: true,
-        year: '2026',
-        tagline: 'Agenda e clientes em um só lugar.',
-        description:
-          'Organiza agendamentos, cadastro de clientes, documentos e histórico de atendimentos. Oferece fila de espera, permissões por equipe e atualização em tempo real para todos os usuários.',
-        stack: ['Next.js 16', 'Drizzle', 'Better Auth', 'Cloudflare R2'],
-      },
-      {
-        id: 'lightnotch',
-        name: 'Light Notch',
-        href: links.lightnotch,
-        linkLabel: 'Ver no GitHub',
-        status: 'Beta',
-        live: false,
-        year: '2026',
-        tagline: 'Um player do Spotify no notch do MacBook.',
-        description:
-          'Aplicativo nativo para macOS que exibe a capa do álbum e um equalizador ao lado do notch. Com um clique, abre o player completo. É leve, de código aberto e consome poucos recursos.',
-        stack: ['Swift', 'AppKit', 'Core Animation', 'Open source'],
-      },
-    ],
+    },
   },
   services: {
-    title: 'Como posso ajudar o seu negócio.',
+    title: ['O que faço.', 'Quatro jeitos de tirar trabalho da sua frente.'],
     items: [
-      {
-        id: 'saas',
-        title: 'Seu próprio produto digital',
-        body: 'Do primeiro protótipo ao produto completo: cadastro, planos, cobrança recorrente e acompanhamento de resultados.',
-      },
-      {
-        id: 'custom',
-        title: 'Automação de processos',
-        body: 'Tarefas que hoje dependem de planilhas e retrabalho passam a funcionar em um sistema único, organizado e confiável.',
-      },
-      {
-        id: 'web',
-        title: 'Presença online',
-        body: 'Sites e páginas de apresentação rápidos, bonitos e fáceis de encontrar no Google.',
-      },
-      {
-        id: 'dashboards',
-        title: 'Painéis e relatórios',
-        body: 'Os números da empresa reunidos em um painel claro, atualizado e fácil de consultar na hora de decidir.',
-      },
+      ['Automação.', 'O que hoje depende de planilha e retrabalho passa a andar sozinho.'],
+      ['Produto digital.', 'Do protótipo ao produto completo, com cadastro, planos e cobrança.'],
+      ['Site.', 'Páginas rápidas, bonitas e fáceis de encontrar no Google.'],
+      ['Painel.', 'Os números da empresa em um só lugar, prontos para a hora de decidir.'],
     ],
-    visuals: { flow: ['Pedido', 'Aprovação', 'Relatório'], url: 'suaempresa.com.br' },
+    night: {
+      label: 'Enquanto você dorme',
+      events: [
+        ['22:48', 'Pedido 214 recebido', 'Loja virtual'],
+        ['23:05', 'Nota fiscal emitida', 'R$ 1.280,00'],
+        ['01:30', 'Estoque atualizado', '38 itens'],
+        ['03:12', 'Pagamento conferido', 'Pix'],
+        ['05:40', 'Relatório enviado', 'Para a equipe'],
+        ['06:55', 'Clientes avisados', '12 entregas de hoje'],
+      ],
+    },
+    search: {
+      query: 'padaria perto de mim',
+      results: [
+        ['Pão da Esquina', 'Pães, bolos e café'],
+        ['Empório do Trigo', 'Pão artesanal no bairro'],
+        ['Padaria Sol', 'Aberta agora. Encomende pelo site'],
+      ],
+    },
+    sales: { label: 'Vendas do dia', days: ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'] },
+    craft: {
+      name: 'Café Aurora',
+      line: 'Grãos frescos todo mês, na sua porta.',
+      plans: ['Mensal', 'Trimestral', 'Anual'],
+      price: 'R$ 59',
+      per: 'por mês',
+      action: 'Assinar',
+      notes: {
+        photo: 'foto bem grande!',
+        name: 'nome da marca',
+        plans: ['mês', '3 meses', 'ano'],
+        price: 'preço',
+        action: 'botão assinar',
+      },
+    },
   },
-  stack: {
-    title: 'Ferramentas do dia a dia',
+  about: {
+    photo: 'Retrato de Guilherme Müller',
+    text: ['Guilherme Müller,', 'desenvolvedor'],
+    body: 'Há mais de três anos desenvolvo sistemas para empresas de diferentes tamanhos. Meu trabalho é entender o problema, propor a solução mais adequada e entregar algo que a sua equipe consiga usar desde o primeiro dia.',
+    facts: [
+      ['Projetos entregues', 'Mais de dez'],
+      ['Clientes atendidos', 'Mais de 500'],
+      ['Produtos', 'Müller Calendar, CGM Checkout e Light Notch'],
+      ['Ferramentas', 'TypeScript, React, Next.js, Node.js, PostgreSQL e Swift'],
+    ],
   },
   contact: {
-    title: ['Vamos começar', 'o seu projeto?'],
-    body: 'Conte um pouco sobre o seu negócio e o que você precisa. A partir disso, preparo uma proposta sob medida.',
-    primary: 'Vamos conversar',
-    copy: 'Copiar email',
+    title: [
+      'Vamos conversar.',
+      'Conte o que a sua empresa precisa e eu respondo com uma proposta.',
+    ],
+    write: 'Escrever para mim',
     copied: 'Email copiado',
-    socialLabel: 'Acompanhe meu trabalho',
   },
-  footer: {
-    rights: 'Guilherme Müller',
-    backToTop: 'Voltar ao topo',
-  },
+  credit: 'Pintura: J. M. W. Turner,\nO lago, Petworth: pôr do sol, estudo, c. 1827–8.',
 }
 
 const en: Dictionary = {
   meta: {
-    title: 'Guilherme Müller, custom technology for your business',
+    title: 'Guilherme Müller, custom software for businesses',
     description:
-      'Developer building systems, apps and websites that solve real problems. Maker of Moment, Müller Ledger and Light Notch.',
-  },
-  sections: {
-    top: 'Home',
-    about: 'About',
-    projects: 'Work',
-    services: 'Services',
-    stack: 'Stack',
-    contact: 'Contact',
+      'Developer of custom systems, apps and websites. Müller Calendar, CGM Checkout and Light Notch.',
   },
   nav: {
-    items: [
-      { id: 'about', label: 'About' },
-      { id: 'projects', label: 'Work' },
-      { id: 'services', label: 'Services' },
-      { id: 'contact', label: 'Contact' },
-    ],
-    cta: "Let's talk",
-    menu: 'Menu',
-    close: 'Close',
-    openMenu: 'Open menu',
-    closeMenu: 'Close menu',
-    language: 'Language',
     skip: 'Skip to content',
+    work: 'Work',
+    services: 'Services',
+    contact: 'Contact',
+    language: 'Mudar para português',
     themeLight: 'Switch to light mode',
     themeDark: 'Switch to dark mode',
   },
   hero: {
-    headline: ['Custom technology', 'for your business.'],
-    subtext: "I'm Guilherme, and I build systems, apps and websites that solve real problems.",
-    primary: "Let's talk",
-    secondary: 'See the work',
-  },
-  about: {
-    manifesto:
-      'For more than three years I have been building systems for companies of every size. My job is to understand the problem, propose the right solution and deliver something your team can use from day one.',
-    stats: [
-      {
-        value: 3,
-        suffix: '+',
-        label: 'years of experience',
-        detail: 'Building systems, apps and websites.',
-      },
-      {
-        value: 10,
-        suffix: '+',
-        label: 'projects delivered',
-        detail: 'Up and running with real users.',
-      },
-      {
-        value: 500,
-        suffix: '+',
-        label: 'clients served',
-        detail: 'People and companies using what I build.',
-      },
-      {
-        value: 4,
-        suffix: '+',
-        label: 'products of my own',
-        detail: 'Including Moment, Müller Ledger and Light Notch.',
-      },
+    title: [
+      'I build systems, apps and websites for businesses.',
+      'From the first sketch to everyday use.',
     ],
+    cta: 'Let’s talk',
+    work: 'See the work',
   },
-  projects: {
-    title: 'Some of my products.',
-    items: [
-      {
-        id: 'ledger',
-        name: 'Müller Ledger',
-        href: links.ledger,
-        linkLabel: 'Visit ledger.muller.sh',
-        status: 'Beta',
-        live: false,
-        year: '2026',
-        tagline: 'Personal finance that is simple to log.',
-        description:
-          'Just type “groceries 45.90” to log an expense with category, wallet and date. It also works over Telegram and offers reports by category and the balance of each wallet.',
-        stack: ['React', 'Elysia', 'Drizzle', 'Better Auth'],
+  work: {
+    calendar: {
+      text: [
+        'Müller Calendar.',
+        'The whole team’s schedule in one place, with access per member and the history of every event.',
+      ],
+      link: 'calendar.muller.sh',
+      alt: 'Müller Calendar in use: a cursor drags an event, changes its calendar and creates another',
+    },
+    checkout: {
+      text: [
+        'CGM Checkout.',
+        'Counter sales, stock and invoices in one system, made for Brazilian retail.',
+      ],
+      link: 'cgmcheckout.com',
+      alt: 'A CGM Checkout sale: three products are scanned, the customer pays with Pix and the invoice is authorized.',
+      items: ['Coffee beans 500 g', 'Cheese bread, 6 pcs', 'Grape juice 1 L, 2 pcs'],
+      stock: (n) => `${n} in stock`,
+      total: 'Total',
+      pix: ['Pay with Pix', 'Waiting for payment'],
+      paid: ['Paid', 'Pix received'],
+      note: ['Sale complete', 'Sample with no fiscal value'],
+      settled: [
+        ['Payment received', 'Pix, instantly'],
+        ['Stock updated', '9 units out'],
+        ['Invoice authorized', 'No. 214, series 1'],
+      ],
+    },
+    notch: {
+      text: [
+        'Light Notch.',
+        'Spotify in the MacBook notch. Native, light and open source. Go ahead, this one works.',
+      ],
+      link: 'View on GitHub',
+      player: {
+        open: 'Open the player',
+        play: 'Play',
+        pause: 'Pause',
+        back: 'Back',
+        next: 'Next',
+        shuffle: 'Shuffle',
+        repeat: 'Repeat',
+        seek: 'Song position',
+        spotify: 'Open in Spotify',
       },
-      {
-        id: 'moment',
-        name: 'Moment',
-        href: links.moment,
-        linkLabel: 'Visit moment.muller.sh',
-        status: 'Live',
-        live: true,
-        year: '2026',
-        tagline: 'Scheduling and clients in one place.',
-        description:
-          'It organizes appointments, client records, documents and visit history. It offers a waiting list, team permissions and real-time updates for every user.',
-        stack: ['Next.js 16', 'Drizzle', 'Better Auth', 'Cloudflare R2'],
-      },
-      {
-        id: 'lightnotch',
-        name: 'Light Notch',
-        href: links.lightnotch,
-        linkLabel: 'View on GitHub',
-        status: 'Beta',
-        live: false,
-        year: '2026',
-        tagline: 'A Spotify player in the MacBook notch.',
-        description:
-          'A native macOS app that shows the album cover and an equalizer beside the notch. One click opens the full player. It is lightweight, open source and uses very few resources.',
-        stack: ['Swift', 'AppKit', 'Core Animation', 'Open source'],
-      },
-    ],
+    },
   },
   services: {
-    title: 'How I can help your business.',
+    title: ['What I do.', 'Four ways to take work off your plate.'],
     items: [
-      {
-        id: 'saas',
-        title: 'Your own digital product',
-        body: 'From the first prototype to the complete product: sign-up, plans, recurring billing and tracking results.',
-      },
-      {
-        id: 'custom',
-        title: 'Process automation',
-        body: 'Tasks that depend on spreadsheets and rework today move into a single, organized and reliable system.',
-      },
-      {
-        id: 'web',
-        title: 'Online presence',
-        body: 'Fast, good-looking websites and presentation pages that are easy to find on Google.',
-      },
-      {
-        id: 'dashboards',
-        title: 'Dashboards and reports',
-        body: "Your company's numbers gathered in a clear, up-to-date dashboard that is easy to check when it is time to decide.",
-      },
+      ['Automation.', 'What depends on spreadsheets and rework today starts running by itself.'],
+      ['Digital product.', 'From prototype to finished product, with sign-up, plans and billing.'],
+      ['Website.', 'Fast, good-looking pages that are easy to find on Google.'],
+      ['Dashboard.', 'Your company’s numbers in one place, ready when it’s time to decide.'],
     ],
-    visuals: { flow: ['Request', 'Approval', 'Report'], url: 'yourcompany.com' },
+    night: {
+      label: 'While you sleep',
+      events: [
+        ['22:48', 'Order 214 received', 'Online store'],
+        ['23:05', 'Invoice issued', 'R$ 1,280.00'],
+        ['01:30', 'Stock updated', '38 items'],
+        ['03:12', 'Payment checked', 'Pix'],
+        ['05:40', 'Report sent', 'To the team'],
+        ['06:55', 'Clients notified', '12 deliveries today'],
+      ],
+    },
+    search: {
+      query: 'bakery near me',
+      results: [
+        ['Corner Bread', 'Bread, cakes and coffee'],
+        ['Wheat Emporium', 'Artisan bread nearby'],
+        ['Padaria Sol', 'Open now. Order on the website'],
+      ],
+    },
+    sales: { label: 'Sales of the day', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+    craft: {
+      name: 'Café Aurora',
+      line: 'Fresh beans every month, at your door.',
+      plans: ['Monthly', 'Quarterly', 'Yearly'],
+      price: 'R$ 59',
+      per: 'per month',
+      action: 'Subscribe',
+      notes: {
+        photo: 'really big photo!',
+        name: 'brand name',
+        plans: ['month', '3 months', 'year'],
+        price: 'price',
+        action: 'subscribe button',
+      },
+    },
   },
-  stack: {
-    title: 'Everyday tools',
+  about: {
+    photo: 'Portrait of Guilherme Müller',
+    text: ['Guilherme Müller,', 'developer'],
+    body: 'For more than three years I have been building systems for companies of every size. My job is to understand the problem, propose the right solution and deliver something your team can use from day one.',
+    facts: [
+      ['Projects delivered', 'More than ten'],
+      ['Clients served', 'More than 500'],
+      ['Products', 'Müller Calendar, CGM Checkout and Light Notch'],
+      ['Tools', 'TypeScript, React, Next.js, Node.js, PostgreSQL and Swift'],
+    ],
   },
   contact: {
-    title: ['Ready to start', 'your project?'],
-    body: "Tell me a little about your business and what you need. From there, I'll put together a tailored proposal.",
-    primary: "Let's talk",
-    copy: 'Copy email',
+    title: ['Let’s talk.', 'Tell me what your company needs and I’ll reply with a proposal.'],
+    write: 'Write to me',
     copied: 'Email copied',
-    socialLabel: 'Follow my work',
   },
-  footer: {
-    rights: 'Guilherme Müller',
-    backToTop: 'Back to top',
-  },
+  credit: 'Painting: J. M. W. Turner,\nThe Lake, Petworth: Sunset, Sample Study, c. 1827–8.',
 }
 
 export const dictionaries: Record<Locale, Dictionary> = { pt, en }
