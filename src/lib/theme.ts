@@ -3,19 +3,19 @@ import { flushSync } from 'react-dom'
 export type Theme = 'light' | 'dark'
 
 const STORAGE_KEY = 'theme'
-const THEME_COLOR: Record<Theme, string> = { dark: '#0e0c0b', light: '#f8f6f3' }
-const LIGHT_QUERY = '(prefers-color-scheme: light)'
+const PAGE: Record<Theme, string> = { light: '#ffffff', dark: '#111111' }
+const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 // Sem escolha salva, o tema segue o sistema. O script inline no index.html
 // aplica a escolha salva antes da primeira pintura.
 export function resolvedTheme(): Theme {
   const chosen = document.documentElement.dataset.theme
   if (chosen === 'light' || chosen === 'dark') return chosen
-  return window.matchMedia(LIGHT_QUERY).matches ? 'light' : 'dark'
+  return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light'
 }
 
 export function subscribeTheme(onChange: () => void) {
-  const mq = window.matchMedia(LIGHT_QUERY)
+  const mq = window.matchMedia(DARK_QUERY)
   mq.addEventListener('change', onChange)
   window.addEventListener('themechange', onChange)
   return () => {
@@ -27,7 +27,7 @@ export function subscribeTheme(onChange: () => void) {
 function apply(theme: Theme) {
   document.documentElement.dataset.theme = theme
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-    meta.setAttribute('content', THEME_COLOR[theme])
+    meta.setAttribute('content', PAGE[theme])
   }
   try {
     localStorage.setItem(STORAGE_KEY, theme)
@@ -37,27 +37,18 @@ function apply(theme: Theme) {
   window.dispatchEvent(new Event('themechange'))
 }
 
-// O novo tema entra num círculo que cresce a partir do botão.
-export function setTheme(theme: Theme, origin?: { x: number; y: number }) {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!document.startViewTransition || reduce || !origin) {
-    apply(theme)
-    return
+// O calendário embutido guarda o tema na mesma chave: trocar lá dentro, pelo
+// menu dele, troca aqui também.
+window.addEventListener('storage', (e) => {
+  if (e.key !== STORAGE_KEY) return
+  if (e.newValue === 'light' || e.newValue === 'dark') apply(e.newValue)
+  else {
+    delete document.documentElement.dataset.theme
+    window.dispatchEvent(new Event('themechange'))
   }
+})
 
-  const { x, y } = origin
-  const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
-  const transition = document.startViewTransition(() => flushSync(() => apply(theme)))
-  transition.ready
-    .then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        {
-          duration: 700,
-          easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
-      )
-    })
-    .catch(() => {})
+export function setTheme(theme: Theme) {
+  if (!document.startViewTransition) return apply(theme)
+  document.startViewTransition(() => flushSync(() => apply(theme)))
 }
