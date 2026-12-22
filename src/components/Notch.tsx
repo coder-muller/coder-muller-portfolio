@@ -403,6 +403,14 @@ export default function Notch({ children }: { children: (notch: ReactNode) => Re
     show(!open)
   }
 
+  // o que perde a vez fica inerte: o foco do teclado passa para o que entrou
+  useLayoutEffect(() => {
+    const lost = document.activeElement?.closest('[inert]')
+    if (!lost || !root.current!.contains(lost)) return
+    const next = root.current!.querySelector<HTMLElement>(open ? '.player button' : '.notch-open')
+    next!.focus({ preventScroll: true })
+  }, [open, playing])
+
   useEffect(() => {
     if (!open || !touched) return
     const outside = (e: PointerEvent) => {
