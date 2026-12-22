@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { dictionaries, type Locale } from './content'
 import { LocaleContext, persistLocale, readInitialLocale } from './locale'
 
@@ -11,6 +11,8 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     document.title = t.meta.title
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description)
   }, [locale, t])
+
+  useLayoutEffect(() => document.documentElement.classList.remove('translating'), [])
 
   const value = useMemo(
     () => ({

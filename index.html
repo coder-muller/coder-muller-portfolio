@@ -16,8 +16,17 @@
             m.setAttribute('content', theme === 'light' ? '#ffffff' : '#111111')
           })
         }
+        // a página vem pronta em português: em inglês, espera ser traduzida
+        if (localStorage.getItem('locale') === 'en') {
+          document.documentElement.classList.add('translating')
+        }
       } catch (e) {}
     </script>
+    <style>
+      .translating #root {
+        visibility: hidden;
+      }
+    </style>
     <title>Guilherme Müller, software sob medida para empresas</title>
     <meta
       name="description"

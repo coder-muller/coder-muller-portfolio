@@ -37,7 +37,7 @@ function leaveOutUnseen(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [leaveOutUnseen(), react(), tailwindcss()],
   resolve: {
     alias: [
@@ -50,9 +50,11 @@ export default defineConfig({
       })),
     ],
   },
-  build: {
-    rollupOptions: {
-      input: { main: here('./index.html'), calendar: here('./calendar/index.html') },
-    },
-  },
-})
+  build: isSsrBuild
+    ? { outDir: 'node_modules/.prerender', copyPublicDir: false }
+    : {
+        rollupOptions: {
+          input: { main: here('./index.html'), calendar: here('./calendar/index.html') },
+        },
+      },
+}))

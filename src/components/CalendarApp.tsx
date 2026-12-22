@@ -63,37 +63,35 @@ export default function CalendarApp() {
   return (
     <div
       ref={root}
-      className={phone ? 'window phone' : 'window'}
+      className="window"
       data-ready={ready || undefined}
       role="img"
       aria-label={t.work.calendar.alt}
     >
       <div ref={app} className="window-app">
         <div className="window-screen">
-          {phone && (
-            <p className="phone-status" aria-hidden>
-              <span>9:41</span>
-              <i />
-              <svg viewBox="0 0 27 13">
-                <rect
-                  x="0.5"
-                  y="0.5"
-                  width="22"
-                  height="12"
-                  rx="3.8"
-                  fill="none"
-                  stroke="currentColor"
-                  opacity="0.4"
-                />
-                <rect x="2" y="2" width="19" height="9" rx="2.4" fill="currentColor" />
-                <path
-                  d="M24 4.500v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2Z"
-                  fill="currentColor"
-                  opacity="0.5"
-                />
-              </svg>
-            </p>
-          )}
+          <p className="phone-status" aria-hidden>
+            <span>9:41</span>
+            <i />
+            <svg viewBox="0 0 27 13">
+              <rect
+                x="0.5"
+                y="0.5"
+                width="22"
+                height="12"
+                rx="3.8"
+                fill="none"
+                stroke="currentColor"
+                opacity="0.4"
+              />
+              <rect x="2" y="2" width="19" height="9" rx="2.4" fill="currentColor" />
+              <path
+                d="M24 4.500v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2Z"
+                fill="currentColor"
+                opacity="0.5"
+              />
+            </svg>
+          </p>
           {load && <iframe src={PAGE} title={t.work.calendar.alt} tabIndex={-1} />}
         </div>
       </div>

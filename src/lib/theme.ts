@@ -39,14 +39,15 @@ function apply(theme: Theme) {
 
 // O calendário embutido guarda o tema na mesma chave: trocar lá dentro, pelo
 // menu dele, troca aqui também.
-window.addEventListener('storage', (e) => {
+function onStorage(e: StorageEvent) {
   if (e.key !== STORAGE_KEY) return
   if (e.newValue === 'light' || e.newValue === 'dark') apply(e.newValue)
   else {
     delete document.documentElement.dataset.theme
     window.dispatchEvent(new Event('themechange'))
   }
-})
+}
+if (typeof window !== 'undefined') window.addEventListener('storage', onStorage)
 
 export function setTheme(theme: Theme) {
   if (!document.startViewTransition) return apply(theme)

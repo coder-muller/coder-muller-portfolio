@@ -5,7 +5,7 @@ import { resolvedTheme, setTheme, subscribeTheme } from '../lib/theme'
 
 export default function Nav() {
   const { locale, t, setLocale } = useLocale()
-  const theme = useSyncExternalStore(subscribeTheme, resolvedTheme)
+  const theme = useSyncExternalStore(subscribeTheme, resolvedTheme, () => 'light')
 
   return (
     <header className="nav wrap">
@@ -34,7 +34,7 @@ export default function Nav() {
           title={theme === 'dark' ? t.nav.themeLight : t.nav.themeDark}
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
-          <ThemeIcon to={theme === 'dark' ? 'sun' : 'moon'} />
+          <ThemeIcon />
         </button>
       </nav>
     </header>

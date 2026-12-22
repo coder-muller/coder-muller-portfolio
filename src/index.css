@@ -28,6 +28,7 @@
   --line: #d9d9d9;
   --orange-text: #b84a08;
   --shade: 1;
+  --night: 0;
   --orange: #f0701f;
   --edge: 20px;
   --radius: 20px;
@@ -52,6 +53,7 @@
     --line: #3a3a3a;
     --orange-text: #f58b45;
     --shade: 0.78;
+    --night: 1;
     color-scheme: dark;
   }
 }
@@ -68,6 +70,7 @@
   --line: #3a3a3a;
   --orange-text: #f58b45;
   --shade: 0.78;
+  --night: 1;
   color-scheme: dark;
 }
 
@@ -250,10 +253,17 @@ button {
     opacity 0.25s;
 }
 
-.theme-icon[data-to='moon'] .icon-sun,
-.theme-icon[data-to='sun'] .icon-moon {
-  opacity: 0;
-  transform: rotate(-80deg) scale(0.4);
+.icon-sun {
+  --hide: calc(1 - var(--night));
+}
+
+.icon-moon {
+  --hide: var(--night);
+}
+
+.theme-icon > * {
+  opacity: calc(1 - var(--hide));
+  transform: rotate(calc(var(--hide) * -80deg)) scale(calc(1 - var(--hide) * 0.6));
 }
 
 /* Abertura */
@@ -330,52 +340,8 @@ picture > source {
   opacity: 1;
 }
 
-/* Um celular: a tela tem 390 por 790 pontos e encolhe para caber */
-.phone {
-  --scale: 0.745;
-  width: calc(390px * var(--scale));
-  height: calc(790px * var(--scale));
-}
-
-.phone .window-app {
-  width: 390px;
-  height: 790px;
-  border-radius: 54px;
-  transform: scale(var(--scale));
-  box-shadow:
-    0 0 0 11px #0a0a0a,
-    0 0 0 13px #6b655e,
-    0 0 0 14px #2a2725,
-    0 60px 90px -14px rgb(40 20 0 / 0.65);
-}
-
-.phone .window-screen {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  clip-path: inset(0 round 54px);
-}
-
 .phone-status {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  height: 52px;
-  padding: 6px 32px 0;
-  font: 600 16px/1 system-ui, sans-serif;
-  letter-spacing: -0.01em;
-  color: light-dark(#111111, #f2f2f2);
-}
-
-.phone-status i {
-  width: 108px;
-  height: 31px;
-  border-radius: 16px;
-  background: #000;
-}
-
-.phone-status svg {
-  justify-self: end;
-  width: 27px;
+  display: none;
 }
 
 figcaption {
@@ -2050,12 +2016,6 @@ figcaption p {
   }
 }
 
-@media (max-width: 374px) {
-  .phone {
-    --scale: 0.6;
-  }
-}
-
 @media (max-width: 767px) {
   :root {
     --edge: 16px;
@@ -2200,6 +2160,60 @@ figcaption p {
   .actions .button {
     max-width: 100%;
     overflow-wrap: anywhere;
+  }
+
+  /* Um celular: a tela tem 390 por 790 pontos e encolhe para caber */
+  .window {
+    --scale: 0.745;
+    width: calc(390px * var(--scale));
+    height: calc(790px * var(--scale));
+  }
+
+  .window-app {
+    width: 390px;
+    height: 790px;
+    border-radius: 54px;
+    transform: scale(var(--scale));
+    box-shadow:
+      0 0 0 11px #0a0a0a,
+      0 0 0 13px #6b655e,
+      0 0 0 14px #2a2725,
+      0 60px 90px -14px rgb(40 20 0 / 0.65);
+  }
+
+  .window-screen {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    clip-path: inset(0 round 54px);
+  }
+
+  .phone-status {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 52px;
+    padding: 6px 32px 0;
+    font: 600 16px/1 system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    color: light-dark(#111111, #f2f2f2);
+  }
+
+  .phone-status i {
+    width: 108px;
+    height: 31px;
+    border-radius: 16px;
+    background: #000;
+  }
+
+  .phone-status svg {
+    justify-self: end;
+    width: 27px;
+  }
+}
+
+@media (max-width: 374px) {
+  .window {
+    --scale: 0.6;
   }
 }
 

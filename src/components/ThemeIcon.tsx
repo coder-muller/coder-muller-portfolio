@@ -1,10 +1,9 @@
-/** Mostra para onde o botão leva: lua no claro, sol no escuro. */
-export default function ThemeIcon({ to }: { to: 'sun' | 'moon' }) {
+/** Mostra para onde o botão leva: lua no claro, sol no escuro (--night). */
+export default function ThemeIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
       className="theme-icon"
-      data-to={to}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.8"
