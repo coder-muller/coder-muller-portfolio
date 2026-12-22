@@ -43,11 +43,15 @@ const STATUS = spring(320, 16)
 const DOT = spring(380, 14)
 
 const FLIP_OUT = 160
+const BAR_FULL = 14
 const BAR_MIN = 3
 const BAR_MAX = [12, 14, 11, 13]
 const BAR_TIME = [450, 600, 380, 520]
 const BAR_PHASE = [0, 210, 110, 320]
 const units = (n: number) => `calc(${n} * var(--u))`
+// a barra tem sempre a altura máxima e só mostra o miolo: nada muda de tamanho,
+// então a página não é recalculada a cada quadro
+const bar = (h: number) => `inset(${units((BAR_FULL - h) / 2)} 0px round ${units(1.5)})`
 
 const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
@@ -287,11 +291,11 @@ export default function Notch({ children }: { children: (notch: ReactNode) => Re
   const loops = useRef<Animation[]>([])
   useEffect(() => {
     const list = [...bars.current!.children] as HTMLElement[]
-    const heights = list.map((bar) => getComputedStyle(bar).height)
+    const shown = list.map((el) => getComputedStyle(el).clipPath)
     loops.current.forEach((loop) => loop.cancel())
-    loops.current = list.flatMap((bar, i) => {
-      const settle = bar.animate(
-        { height: [heights[i], units(BAR_MIN)] },
+    loops.current = list.flatMap((el, i) => {
+      const settle = el.animate(
+        { clipPath: [shown[i], bar(BAR_MIN)] },
         {
           duration: moving ? 120 : 280,
           delay: moving ? 0 : i * 35,
@@ -300,8 +304,8 @@ export default function Notch({ children }: { children: (notch: ReactNode) => Re
         },
       )
       if (!moving) return [settle]
-      const loop = bar.animate(
-        { height: [units(BAR_MIN), units(BAR_MAX[i])] },
+      const loop = el.animate(
+        { clipPath: [bar(BAR_MIN), bar(BAR_MAX[i])] },
         {
           duration: BAR_TIME[i],
           delay: 120 + BAR_PHASE[i],

@@ -166,8 +166,8 @@ function Dashboard({ active, still }: Demo) {
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
           <path d={LINE} pathLength={1} />
         </svg>
-        <i className="sales-day" style={{ left: `${(x / W) * 100}%` }} />
-        <i className="sales-dot" style={{ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` }} />
+        <i className="sales-day" style={{ translate: `${(x / W) * 100}cqw` }} />
+        <i className="sales-dot" style={{ translate: `${(x / W) * 100}cqw ${(y / H) * 100}cqh` }} />
       </div>
       <p className="sales-days">
         {t.services.sales.days.map((name, i) => (

@@ -818,9 +818,9 @@ figcaption p {
 
 .notch-bars i {
   width: calc(3 * var(--u));
-  height: calc(3 * var(--u));
-  border-radius: calc(1.5 * var(--u));
+  height: calc(14 * var(--u));
   background: var(--accent);
+  clip-path: inset(calc(5.5 * var(--u)) 0px round calc(1.5 * var(--u)));
 }
 
 .status {
@@ -1466,8 +1466,10 @@ figcaption p {
   font-variant-numeric: tabular-nums;
 }
 
+/* o tamanho do gráfico é a unidade (cqw, cqh) dos marcadores */
 .sales-plot {
   position: relative;
+  container-type: size;
   flex: 1;
   margin: 18px 8px 0;
   cursor: crosshair;
@@ -1492,13 +1494,12 @@ figcaption p {
 .sales-day,
 .sales-dot {
   position: absolute;
-  transition:
-    left 0.55s var(--glide),
-    top 0.55s var(--glide);
+  top: 0;
+  left: 0;
+  transition: translate 0.55s var(--glide);
 }
 
 .sales-day {
-  top: 0;
   bottom: -14px;
   width: 1px;
   background: var(--line);
