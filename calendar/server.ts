@@ -785,10 +785,3 @@ class QuietStream extends EventTarget {
   }
 }
 window.EventSource = QuietStream as unknown as typeof EventSource
-
-// a oferta de criar uma passkey não faz sentido numa demonstração
-try {
-  localStorage.setItem(`muller-calendar:passkey-nudge-dismissed:${ME.id}`, '1')
-} catch {
-  // sem storage, a oferta também não aparece
-}
