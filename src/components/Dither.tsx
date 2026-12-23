@@ -63,11 +63,12 @@ void main() {
   float sky = step(0., height);
   float disc = smoothstep(size + 5., size - 5., far);
   float halo = .5 * exp(-max(far - size, 0.) / (reach * .26)) + .2 * near;
-  float air = exp(-height / (reach * .07)) * (.1 + .5 * near);
+  float air = exp(-max(height, 0.) / (reach * .07)) * (.1 + .5 * near);
   float above = max(disc, halo + air);
 
   // no planeta, a claridade rasante morre logo depois do horizonte
-  float below = exp(height / (reach * .2)) * near * .5 + exp(height / 5.) * (.08 + .7 * near);
+  float depth = min(height, 0.);
+  float below = exp(depth / (reach * .2)) * near * .5 + exp(depth / 5.) * (.08 + .7 * near);
 
   // o céu distante apaga por completo, em vez de virar uma grade
   float lum = max(mix(below, above, sky) - .022, 0.) / .978 * light;
@@ -106,6 +107,135 @@ function program(gl: WebGLRenderingContext) {
 const rgb = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]
 
+/** Desenha a cena no canvas e devolve como parar. */
+function start(
+  canvas: HTMLCanvasElement,
+  scene: keyof typeof SCENES,
+  cell: number,
+  follow: boolean,
+) {
+  const panel = canvas.parentElement!
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
+  if (!gl || gl.isContextLost()) return
+  const it = program(gl)
+  const at = (name: string) => gl.getUniformLocation(it, name)
+  const u = {
+    grid: at('grid'),
+    cell: at('cell'),
+    center: at('center'),
+    radius: at('radius'),
+    sun: at('sun'),
+    size: at('size'),
+    reach: at('reach'),
+    light: at('light'),
+  }
+  gl.uniform3fv(at('dot_'), rgb(DOT))
+  gl.uniform3fv(at('ground'), rgb(GROUND))
+
+  const s: Scene = SCENES[scene]
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let width = 0
+  let height = 0
+  let point = cell
+  let frame = 0
+  let last = 0
+  let rise = still ? 1 : 0
+  let risen = still
+  // desvio do sol ao longo do horizonte, em radianos
+  let turn = 0
+  let speed = 0
+  let goal = 0
+
+  function draw() {
+    const small = Math.min(1, 0.55 + width / 1600)
+    const radius = Math.max(s.radius[0] * width, s.radius[1])
+    const tilt = (s.tilt * Math.PI) / 180
+    const x = s.sun[0] * width - Math.sin(tilt) * radius
+    const y = s.sun[1] * height + Math.cos(tilt) * radius
+    // nasce: sai de trás do planeta até ficar meio para fora
+    const ease = 1 - (1 - rise) ** 3
+    const size = s.size * small
+    const lift = radius + size * (-1.6 + 2.1 * ease)
+    gl!.viewport(0, 0, canvas.width, canvas.height)
+    gl!.uniform2f(u.grid, canvas.width, canvas.height)
+    gl!.uniform1f(u.cell, point)
+    gl!.uniform2f(u.center, x, y)
+    gl!.uniform1f(u.radius, radius)
+    gl!.uniform2f(u.sun, x + Math.sin(tilt + turn) * lift, y - Math.cos(tilt + turn) * lift)
+    gl!.uniform1f(u.size, size)
+    gl!.uniform1f(u.reach, s.reach * small)
+    gl!.uniform1f(u.light, 0.15 + 0.85 * ease)
+    gl!.drawArrays(gl!.TRIANGLES, 0, 3)
+  }
+
+  function tick(now: number) {
+    const passed = Math.max(now - last, 0) / 1000
+    const dt = Math.min(passed, 1 / 30)
+    last = now
+    if (risen) rise = Math.min(rise + passed / 2.6, 1)
+    speed += ((goal - turn) * 26 - speed * 10) * dt
+    turn += speed * dt
+    draw()
+    const moving = (risen && rise < 1) || Math.abs(goal - turn) + Math.abs(speed) > 0.0002
+    frame = moving ? requestAnimationFrame(tick) : 0
+  }
+  function wake() {
+    if (frame) return
+    last = performance.now()
+    frame = requestAnimationFrame(tick)
+  }
+
+  // cada ponto ocupa um número inteiro de pixels da tela: a grade fica nítida
+  const resize = new ResizeObserver(() => {
+    const dpr = window.devicePixelRatio || 1
+    point = Math.max(1, Math.round(cell * dpr)) / dpr
+    width = panel.clientWidth
+    height = panel.clientHeight
+    canvas.width = Math.ceil(width / point)
+    canvas.height = Math.ceil(height / point)
+    canvas.style.width = `${canvas.width * point}px`
+    canvas.style.height = `${canvas.height * point}px`
+    draw()
+  })
+  resize.observe(panel)
+
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return
+      risen = true
+      seen.disconnect()
+      wake()
+    },
+    { threshold: 0.25 },
+  )
+  if (!still) seen.observe(panel)
+
+  function move(e: PointerEvent) {
+    if (e.pointerType !== 'mouse') return
+    const box = panel.getBoundingClientRect()
+    const radius = Math.max(s.radius[0] * width, s.radius[1])
+    const x = Math.min(Math.max(e.clientX - box.left, width * 0.3), width * 0.95)
+    goal = ((x - s.sun[0] * width) / radius) * 0.9
+    wake()
+  }
+  function rest() {
+    goal = 0
+    wake()
+  }
+  if (follow && !still) {
+    panel.addEventListener('pointermove', move)
+    panel.addEventListener('pointerleave', rest)
+  }
+
+  return () => {
+    cancelAnimationFrame(frame)
+    resize.disconnect()
+    seen.disconnect()
+    panel.removeEventListener('pointermove', move)
+    panel.removeEventListener('pointerleave', rest)
+  }
+}
+
 type Props = {
   scene: keyof typeof SCENES
   /** tamanho de cada ponto, em px */
@@ -119,125 +249,33 @@ export default function Dither({ scene, cell = 3, follow = false }: Props) {
 
   useEffect(() => {
     const canvas = ref.current!
-    const panel = canvas.parentElement!
-    const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
-    if (!gl) return
-    const it = program(gl)
-    const at = (name: string) => gl.getUniformLocation(it, name)
-    const u = {
-      grid: at('grid'),
-      cell: at('cell'),
-      center: at('center'),
-      radius: at('radius'),
-      sun: at('sun'),
-      size: at('size'),
-      reach: at('reach'),
-      light: at('light'),
-    }
-    gl.uniform3fv(at('dot_'), rgb(DOT))
-    gl.uniform3fv(at('ground'), rgb(GROUND))
-
-    const s: Scene = SCENES[scene]
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let width = 0
-    let height = 0
-    let point = cell
-    let frame = 0
-    let last = 0
-    let rise = still ? 1 : 0
-    let risen = still
-    // desvio do sol ao longo do horizonte, em radianos
-    let turn = 0
-    let speed = 0
-    let goal = 0
-
-    function draw() {
-      const small = Math.min(1, 0.55 + width / 1600)
-      const radius = Math.max(s.radius[0] * width, s.radius[1])
-      const tilt = (s.tilt * Math.PI) / 180
-      const x = s.sun[0] * width - Math.sin(tilt) * radius
-      const y = s.sun[1] * height + Math.cos(tilt) * radius
-      // nasce: sai de trás do planeta até ficar meio para fora
-      const ease = 1 - (1 - rise) ** 3
-      const size = s.size * small
-      const lift = radius + size * (-1.6 + 2.1 * ease)
-      gl!.viewport(0, 0, canvas.width, canvas.height)
-      gl!.uniform2f(u.grid, canvas.width, canvas.height)
-      gl!.uniform1f(u.cell, point)
-      gl!.uniform2f(u.center, x, y)
-      gl!.uniform1f(u.radius, radius)
-      gl!.uniform2f(u.sun, x + Math.sin(tilt + turn) * lift, y - Math.cos(tilt + turn) * lift)
-      gl!.uniform1f(u.size, size)
-      gl!.uniform1f(u.reach, s.reach * small)
-      gl!.uniform1f(u.light, 0.15 + 0.85 * ease)
-      gl!.drawArrays(gl!.TRIANGLES, 0, 3)
+    let stop: (() => void) | undefined
+    function restart() {
+      stop?.()
+      stop = start(canvas, scene, cell, follow)
     }
 
-    function tick(now: number) {
-      const passed = Math.max(now - last, 0) / 1000
-      const dt = Math.min(passed, 1 / 30)
-      last = now
-      if (risen) rise = Math.min(rise + passed / 2.6, 1)
-      speed += ((goal - turn) * 26 - speed * 10) * dt
-      turn += speed * dt
-      draw()
-      const moving = (risen && rise < 1) || Math.abs(goal - turn) + Math.abs(speed) > 0.0002
-      frame = moving ? requestAnimationFrame(tick) : 0
-    }
-    function wake() {
-      if (frame) return
-      last = performance.now()
-      frame = requestAnimationFrame(tick)
-    }
-
-    // cada ponto ocupa um número inteiro de pixels da tela: a grade fica nítida
-    const resize = new ResizeObserver(() => {
-      const dpr = window.devicePixelRatio || 1
-      point = Math.max(1, Math.round(cell * dpr)) / dpr
-      width = panel.clientWidth
-      height = panel.clientHeight
-      canvas.width = Math.ceil(width / point)
-      canvas.height = Math.ceil(height / point)
-      canvas.style.width = `${canvas.width * point}px`
-      canvas.style.height = `${canvas.height * point}px`
-      draw()
-    })
-    resize.observe(panel)
-
-    const seen = new IntersectionObserver(
+    // cada painel só prepara o desenho quando está perto de aparecer
+    const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
-        risen = true
-        seen.disconnect()
-        wake()
+        near.disconnect()
+        restart()
       },
-      { threshold: 0.25 },
+      { rootMargin: '800px' },
     )
-    if (!still) seen.observe(panel)
+    near.observe(canvas.parentElement!)
 
-    function move(e: PointerEvent) {
-      if (e.pointerType !== 'mouse') return
-      const box = panel.getBoundingClientRect()
-      const radius = Math.max(s.radius[0] * width, s.radius[1])
-      const x = Math.min(Math.max(e.clientX - box.left, width * 0.3), width * 0.95)
-      goal = ((x - s.sun[0] * width) / radius) * 0.9
-      wake()
-    }
-    function rest() {
-      goal = 0
-      wake()
-    }
-    if (follow && !still) {
-      panel.addEventListener('pointermove', move)
-      panel.addEventListener('pointerleave', rest)
-    }
+    // o celular pode descartar o desenho com a aba em segundo plano
+    const lost = (e: Event) => e.preventDefault()
+    canvas.addEventListener('webglcontextlost', lost)
+    canvas.addEventListener('webglcontextrestored', restart)
 
     return () => {
-      cancelAnimationFrame(frame)
-      resize.disconnect()
-      seen.disconnect()
-      panel.removeEventListener('pointermove', move)
-      panel.removeEventListener('pointerleave', rest)
+      near.disconnect()
+      stop?.()
+      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', restart)
     }
   }, [scene, cell, follow])
 
