@@ -58,7 +58,6 @@ export type Dictionary = {
   }
   about: { photo: string; text: Duo; body: string; facts: [string, string][] }
   contact: { title: Duo; write: string; copied: string }
-  credit: string
 }
 
 export const EMAIL = 'guilhermecoelhomuller@gmail.com'
@@ -198,8 +197,8 @@ const pt: Dictionary = {
     text: ['Guilherme Müller,', 'desenvolvedor'],
     body: 'Há mais de três anos desenvolvo sistemas para empresas de diferentes tamanhos. Meu trabalho é entender o problema, propor a solução mais adequada e entregar algo que a sua equipe consiga usar desde o primeiro dia.',
     facts: [
-      ['Projetos entregues', 'Mais de dez'],
-      ['Clientes atendidos', 'Mais de 500'],
+      ['Projetos entregues', '10+'],
+      ['Clientes atendidos', '500+'],
       ['Produtos', 'Müller Calendar, CGM Checkout e Light Notch'],
       ['Ferramentas', 'TypeScript, React, Next.js, Node.js, PostgreSQL e Swift'],
     ],
@@ -212,7 +211,6 @@ const pt: Dictionary = {
     write: 'Escrever para mim',
     copied: 'Email copiado',
   },
-  credit: 'Pintura: J. M. W. Turner,\nO lago, Petworth: pôr do sol, estudo, c. 1827–8.',
 }
 
 const en: Dictionary = {
@@ -334,8 +332,8 @@ const en: Dictionary = {
     text: ['Guilherme Müller,', 'developer'],
     body: 'For more than three years I have been building systems for companies of every size. My job is to understand the problem, propose the right solution and deliver something your team can use from day one.',
     facts: [
-      ['Projects delivered', 'More than ten'],
-      ['Clients served', 'More than 500'],
+      ['Projects delivered', '10+'],
+      ['Clients served', '500+'],
       ['Products', 'Müller Calendar, CGM Checkout and Light Notch'],
       ['Tools', 'TypeScript, React, Next.js, Node.js, PostgreSQL and Swift'],
     ],
@@ -345,7 +343,6 @@ const en: Dictionary = {
     write: 'Write to me',
     copied: 'Email copied',
   },
-  credit: 'Painting: J. M. W. Turner,\nThe Lake, Petworth: Sunset, Sample Study, c. 1827–8.',
 }
 
 export const dictionaries: Record<Locale, Dictionary> = { pt, en }

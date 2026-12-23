@@ -1,4 +1,5 @@
 import { flushSync } from 'react-dom'
+import { spread } from './spread'
 
 export type Theme = 'light' | 'dark'
 
@@ -49,7 +50,22 @@ function onStorage(e: StorageEvent) {
 }
 if (typeof window !== 'undefined') window.addEventListener('storage', onStorage)
 
-export function setTheme(theme: Theme) {
+/** Troca o tema; o novo se espalha em pontinhos a partir de `from`. */
+export function setTheme(theme: Theme, from: HTMLElement) {
   if (!document.startViewTransition) return apply(theme)
-  document.startViewTransition(() => flushSync(() => apply(theme)))
+  spread(from)
+  const change = document.startViewTransition(() => flushSync(() => apply(theme)))
+
+  // durante a onda, o navegador entrega os cliques à página, não ao botão
+  const again = (e: MouseEvent) => {
+    const box = from.getBoundingClientRect()
+    const inside =
+      e.clientX >= box.left &&
+      e.clientX <= box.right &&
+      e.clientY >= box.top &&
+      e.clientY <= box.bottom
+    if (inside && e.target === document.documentElement) from.click()
+  }
+  document.addEventListener('click', again)
+  change.finished.finally(() => document.removeEventListener('click', again))
 }
