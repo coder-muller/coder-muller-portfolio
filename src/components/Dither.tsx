@@ -21,6 +21,7 @@ type Scene = {
 const SCENES = {
   calendar: { sun: [0.8, 0.965], radius: [2.4, 900], tilt: 5, size: 54, reach: 460 },
   checkout: { sun: [0.86, 0.17], radius: [1.5, 600], tilt: -24, size: 40, reach: 230 },
+  desktop: { sun: [0.5, 0.37], radius: [0.62, 700], tilt: 0, size: 62, reach: 460 },
   notch: { sun: [0.5, 0.66], radius: [1.7, 700], tilt: 0, size: 46, reach: 400 },
   contact: { sun: [0.76, 0.4], radius: [1.05, 900], tilt: 13, size: 58, reach: 420 },
   product: { sun: [0.62, 0.42], radius: [1.3, 260], tilt: 12, size: 30, reach: 150 },
@@ -113,6 +114,9 @@ function start(
   scene: keyof typeof SCENES,
   cell: number,
   follow: boolean,
+  dot: string,
+  ground: string,
+  up: boolean,
 ) {
   const panel = canvas.parentElement!
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
@@ -129,8 +133,8 @@ function start(
     reach: at('reach'),
     light: at('light'),
   }
-  gl.uniform3fv(at('dot_'), rgb(DOT))
-  gl.uniform3fv(at('ground'), rgb(GROUND))
+  gl.uniform3fv(at('dot_'), rgb(dot))
+  gl.uniform3fv(at('ground'), rgb(ground))
 
   const s: Scene = SCENES[scene]
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -139,8 +143,8 @@ function start(
   let point = cell
   let frame = 0
   let last = 0
-  let rise = still ? 1 : 0
-  let risen = still
+  let rise = still || up ? 1 : 0
+  let risen = still || up
   // desvio do sol ao longo do horizonte, em radianos
   let turn = 0
   let speed = 0
@@ -208,7 +212,7 @@ function start(
     },
     { threshold: 0.25 },
   )
-  if (!still) seen.observe(panel)
+  if (!risen) seen.observe(panel)
 
   function move(e: PointerEvent) {
     if (e.pointerType !== 'mouse') return
@@ -242,25 +246,34 @@ type Props = {
   cell?: number
   /** o sol anda pelo horizonte atrás do cursor */
   follow?: boolean
+  dot?: string
+  ground?: string
 }
 
-export default function Dither({ scene, cell = 3, follow = false }: Props) {
+export default function Dither({
+  scene,
+  cell = 3,
+  follow = false,
+  dot = DOT,
+  ground = GROUND,
+}: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
     const canvas = ref.current!
     let stop: (() => void) | undefined
-    function restart() {
+    function begin(up: boolean) {
       stop?.()
-      stop = start(canvas, scene, cell, follow)
+      stop = start(canvas, scene, cell, follow, dot, ground, up)
     }
+    const restart = () => begin(true)
 
     // cada painel só prepara o desenho quando está perto de aparecer
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         near.disconnect()
-        restart()
+        begin(false)
       },
       { rootMargin: '800px' },
     )
@@ -277,7 +290,7 @@ export default function Dither({ scene, cell = 3, follow = false }: Props) {
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', restart)
     }
-  }, [scene, cell, follow])
+  }, [scene, cell, follow, dot, ground])
 
   return <canvas ref={ref} className="dither" aria-hidden />
 }
