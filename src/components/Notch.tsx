@@ -446,6 +446,7 @@ export default function Notch({
       data-mode={mode}
       data-paused={!playing || undefined}
       data-asleep={!awake || undefined}
+      inert={!awake}
       style={
         {
           '--accent': track.accent,

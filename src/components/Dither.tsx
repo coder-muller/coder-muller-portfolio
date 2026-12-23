@@ -116,6 +116,7 @@ function start(
   follow: boolean,
   dot: string,
   ground: string,
+  up: boolean,
 ) {
   const panel = canvas.parentElement!
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
@@ -142,8 +143,8 @@ function start(
   let point = cell
   let frame = 0
   let last = 0
-  let rise = still ? 1 : 0
-  let risen = still
+  let rise = still || up ? 1 : 0
+  let risen = still || up
   // desvio do sol ao longo do horizonte, em radianos
   let turn = 0
   let speed = 0
@@ -211,7 +212,7 @@ function start(
     },
     { threshold: 0.25 },
   )
-  if (!still) seen.observe(panel)
+  if (!risen) seen.observe(panel)
 
   function move(e: PointerEvent) {
     if (e.pointerType !== 'mouse') return
@@ -261,17 +262,18 @@ export default function Dither({
   useEffect(() => {
     const canvas = ref.current!
     let stop: (() => void) | undefined
-    function restart() {
+    function begin(up: boolean) {
       stop?.()
-      stop = start(canvas, scene, cell, follow, dot, ground)
+      stop = start(canvas, scene, cell, follow, dot, ground, up)
     }
+    const restart = () => begin(true)
 
     // cada painel só prepara o desenho quando está perto de aparecer
     const near = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
         near.disconnect()
-        restart()
+        begin(false)
       },
       { rootMargin: '800px' },
     )

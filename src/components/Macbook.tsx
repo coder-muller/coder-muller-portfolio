@@ -72,7 +72,8 @@ export default function Macbook({ children, onOpen }: { children: ReactNode; onO
         wake = window.setTimeout(() => opened.current(), WAKE)
         moves[0].onfinish = () => delete el.dataset.moving
       },
-      { threshold: 0.55 },
+      // ao cruzar o meio da tela: num celular deitado, o painel é mais alto que ela
+      { rootMargin: '-45% 0px' },
     )
     seen.observe(el)
     return () => {
