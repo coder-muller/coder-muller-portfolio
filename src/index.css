@@ -273,7 +273,17 @@ button {
   position: relative;
   overflow: clip;
   border-radius: var(--radius);
-  background: #b59a7a;
+  background: #0b0c0e;
+}
+
+/* no tema escuro, um fio separa o painel da página */
+.canvas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(255 255 255 / calc(var(--night) * 0.09));
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 picture {
@@ -285,13 +295,12 @@ picture > source {
   display: none;
 }
 
-.art {
+.dither {
   position: absolute;
-  inset: -9% 0;
-  width: 100%;
-  height: 118%;
-  object-fit: cover;
-  filter: brightness(var(--shade));
+  top: 0;
+  left: 0;
+  max-width: none;
+  image-rendering: pixelated;
 }
 
 .calendar {
@@ -310,7 +319,9 @@ picture > source {
 
 .window-app {
   border-radius: 16px;
-  box-shadow: 0 30px 80px -20px rgb(40 20 0 / 0.45);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / calc(var(--night) * 0.12)),
+    0 30px 80px -20px rgb(0 0 0 / 0.45);
   transform-origin: 0 0;
 }
 
@@ -391,7 +402,7 @@ figcaption p {
   background: #fdfdfb;
   color: #171717;
   --quiet: #6f6c68;
-  box-shadow: 0 30px 70px -18px rgb(40 20 0 / 0.5);
+  box-shadow: 0 30px 70px -18px rgb(0 0 0 / 0.5);
 }
 
 /* o pagamento toma o cartão a partir do código; a nota o empurra para fora */
@@ -1532,15 +1543,18 @@ figcaption p {
   color: #1c1511;
 }
 
-.craft-app img,
+.craft-image,
 .craft-photo {
   width: 100%;
   height: 100%;
   min-height: 0;
 }
 
-.craft-app img {
-  object-fit: cover;
+.craft-image {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px 0 0 18px;
+  background: #0b0c0e;
 }
 
 .craft-app > div {
@@ -1731,7 +1745,7 @@ figcaption p {
   height: 44px;
   border-radius: 9px;
   background: var(--orange);
-  box-shadow: 0 4px 14px rgb(40 20 0 / 0.3);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.3);
   translate: -50% -50%;
 }
 
@@ -1800,65 +1814,17 @@ figcaption p {
   text-wrap: balance;
 }
 
-/* Contato: o fim da página é o fim da tarde */
+/* Contato: o texto fica no lado escuro do planeta */
 .contact {
   padding-top: clamp(120px, 14vw, 200px);
 }
 
 .dusk {
-  --x: 68%;
-  --y: 50%;
   display: flex;
   align-items: flex-end;
   min-height: min(760px, 86svh);
   margin-inline: var(--edge);
-  background: #2c1d10;
   color: #ffffff;
-}
-
-.dusk::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background:
-    linear-gradient(78deg, rgb(22 12 4 / 0.86) 8%, rgb(22 12 4 / 0.5) 42%, transparent 72%),
-    linear-gradient(0deg, rgb(22 12 4 / 0.6), transparent 55%);
-}
-
-.dusk .art {
-  filter: saturate(1.08) brightness(calc(var(--shade) * 0.1 + 0.88));
-}
-
-@property --x {
-  syntax: '<length-percentage>';
-  inherits: true;
-  initial-value: 68%;
-}
-
-@property --y {
-  syntax: '<length-percentage>';
-  inherits: true;
-  initial-value: 50%;
-}
-
-.glow {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: radial-gradient(
-    circle 420px at var(--x) var(--y),
-    rgb(255 168 84 / 0.62),
-    rgb(255 120 40 / 0.2) 45%,
-    transparent 72%
-  );
-  mix-blend-mode: soft-light;
-}
-
-.dusk {
-  transition:
-    --x 0.9s var(--glide),
-    --y 0.9s var(--glide);
 }
 
 .dusk-text {
@@ -1963,13 +1929,6 @@ figcaption p {
   .window {
     animation: rise 1.5s 0.2s var(--glide) backwards;
   }
-
-  @supports (animation-timeline: view()) {
-    .art {
-      animation: drift linear both;
-      animation-timeline: view();
-    }
-  }
 }
 
 @keyframes settle {
@@ -1988,15 +1947,6 @@ figcaption p {
 @keyframes rise {
   from {
     transform: translateY(140px);
-  }
-}
-
-@keyframes drift {
-  from {
-    transform: translateY(-6%);
-  }
-  to {
-    transform: translateY(6%);
   }
 }
 
@@ -2094,10 +2044,6 @@ figcaption p {
     min-height: 620px;
   }
 
-  .dusk::before {
-    background: linear-gradient(0deg, rgb(22 12 4 / 0.88) 20%, rgb(22 12 4 / 0.42) 62%, transparent);
-  }
-
   .tile {
     grid-column: span 12;
     gap: 26px;
@@ -2175,7 +2121,7 @@ figcaption p {
       0 0 0 11px #0a0a0a,
       0 0 0 13px #6b655e,
       0 0 0 14px #2a2725,
-      0 60px 90px -14px rgb(40 20 0 / 0.65);
+      0 60px 90px -14px rgb(0 0 0 / 0.65);
   }
 
   .window-screen {

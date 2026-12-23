@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { EMAIL, socials } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
-import Picture from './Picture'
+import Dither from './Dither'
 
 export default function Contact() {
   const { t } = useLocale()
@@ -20,31 +20,10 @@ export default function Contact() {
     timer.current = window.setTimeout(() => setCopied(false), 2000)
   }
 
-  // a luz do pôr do sol acompanha o cursor e, sem ele, volta para o sol
-  function light(e: PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== 'mouse') return
-    const box = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--x', `${e.clientX - box.left}px`)
-    e.currentTarget.style.setProperty('--y', `${e.clientY - box.top}px`)
-  }
-  function rest(e: PointerEvent<HTMLDivElement>) {
-    e.currentTarget.style.removeProperty('--x')
-    e.currentTarget.style.removeProperty('--y')
-  }
-
   return (
     <section id="contact" className="contact">
-      <div className="canvas dusk" onPointerMove={light} onPointerLeave={rest}>
-        <Picture
-          name="/work/turner-dusk"
-          widths={[1200, 1760, 2400]}
-          phone={912}
-          sizes="max(100vw, 1750px)"
-          alt=""
-          loading="lazy"
-          className="art"
-        />
-        <span className="glow" aria-hidden />
+      <div className="canvas dusk">
+        <Dither scene="contact" follow />
         <div className="dusk-text">
           <h2>{t.contact.title[0]}</h2>
           <p className="medium">{t.contact.title[1]}</p>
@@ -82,7 +61,6 @@ export default function Contact() {
             </li>
           ))}
         </ul>
-        <p className="soft">{t.credit}</p>
       </footer>
     </section>
   )
