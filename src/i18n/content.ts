@@ -198,8 +198,8 @@ const pt: Dictionary = {
     text: ['Guilherme Müller,', 'desenvolvedor'],
     body: 'Há mais de três anos desenvolvo sistemas para empresas de diferentes tamanhos. Meu trabalho é entender o problema, propor a solução mais adequada e entregar algo que a sua equipe consiga usar desde o primeiro dia.',
     facts: [
-      ['Projetos entregues', 'Mais de dez'],
-      ['Clientes atendidos', 'Mais de 500'],
+      ['Projetos entregues', '10+'],
+      ['Clientes atendidos', '500+'],
       ['Produtos', 'Müller Calendar, CGM Checkout e Light Notch'],
       ['Ferramentas', 'TypeScript, React, Next.js, Node.js, PostgreSQL e Swift'],
     ],
@@ -334,8 +334,8 @@ const en: Dictionary = {
     text: ['Guilherme Müller,', 'developer'],
     body: 'For more than three years I have been building systems for companies of every size. My job is to understand the problem, propose the right solution and deliver something your team can use from day one.',
     facts: [
-      ['Projects delivered', 'More than ten'],
-      ['Clients served', 'More than 500'],
+      ['Projects delivered', '10+'],
+      ['Clients served', '500+'],
       ['Products', 'Müller Calendar, CGM Checkout and Light Notch'],
       ['Tools', 'TypeScript, React, Next.js, Node.js, PostgreSQL and Swift'],
     ],
