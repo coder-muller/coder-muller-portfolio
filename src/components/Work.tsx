@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { LINKS, type Duo as DuoText } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
 import CalendarApp from './CalendarApp'
 import Dither from './Dither'
 import Duo from './Duo'
+import Macbook from './Macbook'
 import Notch from './Notch'
 import Sale from './Sale'
 
@@ -49,14 +51,15 @@ function Checkout() {
 
 function LightNotch() {
   const { t } = useLocale()
+  const [awake, setAwake] = useState(false)
   const text = t.work.notch
   return (
     <figure>
-      <Notch>
+      <Notch awake={awake}>
         {(notch) => (
           <div className="canvas canvas-tall">
             <Dither scene="notch" />
-            {notch}
+            <Macbook onOpen={() => setAwake(true)}>{notch}</Macbook>
           </div>
         )}
       </Notch>

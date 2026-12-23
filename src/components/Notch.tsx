@@ -149,7 +149,14 @@ function ModeButton({
   )
 }
 
-export default function Notch({ children }: { children: (notch: ReactNode) => ReactNode }) {
+export default function Notch({
+  awake,
+  children,
+}: {
+  /** dormindo, é só o recorte da tela, sem o app */
+  awake: boolean
+  children: (notch: ReactNode) => ReactNode
+}) {
   const { t } = useLocale()
   const label = t.work.notch.player
   const reduced = useReduced()
@@ -157,7 +164,8 @@ export default function Notch({ children }: { children: (notch: ReactNode) => Re
   const shape = useRef<HTMLSpanElement>(null)
   const cover = useRef<HTMLSpanElement>(null)
   const bars = useRef<HTMLSpanElement>(null)
-  const inView = useInView(root, 0.6)
+  const visible = useInView(root, 0.6)
+  const inView = visible && awake
 
   const [mode, setMode] = useState<Mode>('compact')
   const [playing, setPlaying] = useState(true)
@@ -437,6 +445,7 @@ export default function Notch({ children }: { children: (notch: ReactNode) => Re
       className="notch"
       data-mode={mode}
       data-paused={!playing || undefined}
+      data-asleep={!awake || undefined}
       style={
         {
           '--accent': track.accent,
