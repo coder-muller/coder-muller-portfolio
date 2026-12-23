@@ -26,7 +26,6 @@
   --sheet: #ffffff;
   --line: #d9d9d9;
   --orange-text: #b84a08;
-  --shade: 1;
   --night: 0;
   --orange: #f0701f;
   --edge: 20px;
@@ -50,7 +49,6 @@
     --sheet: #252525;
     --line: #3a3a3a;
     --orange-text: #f58b45;
-    --shade: 0.78;
     --night: 1;
     color-scheme: dark;
   }
@@ -66,7 +64,6 @@
   --sheet: #252525;
   --line: #3a3a3a;
   --orange-text: #f58b45;
-  --shade: 0.78;
   --night: 1;
   color-scheme: dark;
 }
@@ -2051,15 +2048,6 @@ figcaption p {
   .contact footer a span {
     display: inline;
     color: var(--soft);
-  }
-
-  .contact footer p {
-    margin-top: 28px;
-    font-size: 0.875rem;
-    text-align: center;
-    text-wrap: balance;
-    /* pintor numa linha, obra na outra */
-    white-space: pre-line;
   }
 
   .about {

@@ -58,7 +58,6 @@ export type Dictionary = {
   }
   about: { photo: string; text: Duo; body: string; facts: [string, string][] }
   contact: { title: Duo; write: string; copied: string }
-  credit: string
 }
 
 export const EMAIL = 'guilhermecoelhomuller@gmail.com'
@@ -212,7 +211,6 @@ const pt: Dictionary = {
     write: 'Escrever para mim',
     copied: 'Email copiado',
   },
-  credit: 'Pintura: J. M. W. Turner,\nO lago, Petworth: pôr do sol, estudo, c. 1827–8.',
 }
 
 const en: Dictionary = {
@@ -345,7 +343,6 @@ const en: Dictionary = {
     write: 'Write to me',
     copied: 'Email copied',
   },
-  credit: 'Painting: J. M. W. Turner,\nThe Lake, Petworth: Sunset, Sample Study, c. 1827–8.',
 }
 
 export const dictionaries: Record<Locale, Dictionary> = { pt, en }
