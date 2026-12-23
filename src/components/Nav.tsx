@@ -32,7 +32,7 @@ export default function Nav() {
           type="button"
           aria-label={theme === 'dark' ? t.nav.themeLight : t.nav.themeDark}
           title={theme === 'dark' ? t.nav.themeLight : t.nav.themeDark}
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          onClick={(e) => setTheme(theme === 'dark' ? 'light' : 'dark', e.currentTarget)}
         >
           <ThemeIcon />
         </button>

@@ -263,6 +263,36 @@ button {
   transform: rotate(calc(var(--hide) * -80deg)) scale(calc(1 - var(--hide) * 0.6));
 }
 
+/* Troca de tema: o tema novo cobre o antigo em pontinhos, numa onda que sai do
+   botão. A máscara da onda é escrita em lib/spread.ts. */
+@property --wave {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* um segundo clique não espera a onda acabar */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: none;
+  }
+
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: wave 1s cubic-bezier(0.45, 0, 0.55, 1) both;
+  }
+}
+
+@keyframes wave {
+  to {
+    --wave: var(--wave-end);
+  }
+}
+
 /* Abertura */
 .hero {
   padding: clamp(56px, 10vh, 120px) 0 clamp(48px, 7.5vh, 84px);
