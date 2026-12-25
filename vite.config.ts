@@ -54,6 +54,8 @@ export default defineConfig(({ isSsrBuild }) => ({
     ? { outDir: 'node_modules/.prerender', copyPublicDir: false }
     : {
         rollupOptions: {
+          // só abre os ícones que a página usa, não os milhares da biblioteca
+          experimental: { lazyBarrel: true },
           input: { main: here('./index.html'), calendar: here('./calendar/index.html') },
         },
       },
