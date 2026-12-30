@@ -9,11 +9,11 @@ export default function About() {
       <div className="portrait">
         <Picture
           name="/me"
-          widths={[600, 1000]}
+          widths={[600, 768]}
           sizes="(max-width: 767px) 92vw, 490px"
           alt={t.about.photo}
-          width="1000"
-          height="1250"
+          width="768"
+          height="960"
           loading="lazy"
         />
       </div>
