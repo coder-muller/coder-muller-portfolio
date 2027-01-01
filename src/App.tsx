@@ -18,7 +18,7 @@ function Page() {
       <Nav />
       <main id="content">
         <section id="top" className="hero">
-          <Sky mode="dawn" x={0.5} horizon={0.93} size={118} reach={400} bleed={[84, 0]} />
+          <Sky mode="dawn" x={0.5} horizon={0.8} size={118} reach={400} bleed={[84, 0]} />
           <div className="wrap">
             <h1 className="display">
               <Duo>{t.hero.title}</Duo>

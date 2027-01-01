@@ -25,7 +25,7 @@ export default function Contact() {
   return (
     <section id="contact" className="contact">
       <div className="dusk">
-        <Sky mode="dusk" x={0.72} horizon={0.9} size={124} reach={600} bleed={[160, 0]} />
+        <Sky mode="dusk" x={0.72} horizon={0.78} size={124} reach={600} bleed={[160, 0]} />
         <div className="dusk-text" data-reveal="">
           <h2>{t.contact.title[0]}</h2>
           <p className="medium">{t.contact.title[1]}</p>

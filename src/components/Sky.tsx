@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isPaused, subscribePaused } from '../lib/motion'
 
 /**
  * O céu da página: um sol em pontinhos, sem caixa em volta, desenhado por cima do
@@ -9,8 +10,11 @@ import { useEffect, useRef } from 'react'
  * - `behind`: nasce por trás de um objeto (a janela, o cupom) quando ele chega;
  * - `dusk`: desce até o horizonte no fim da página, e fica laranja.
  *
- * O desenho é calculado na placa de vídeo, um pixel por ponto, e só roda enquanto
- * a luz se move. Os pontos acendem aos poucos, não de uma vez: é isso que deixa o
+ * Onde há horizonte, embaixo dele há água: o reflexo do sol desce em faixas que
+ * tremem devagar. E os pontos perto do cursor acendem, como sob uma lanterna.
+ *
+ * O desenho é calculado na placa de vídeo, um pixel por ponto. Sem água na tela,
+ * só roda enquanto a luz se move. Os pontos acendem aos poucos, não de uma vez: é isso que deixa o
  * pontilhado suave.
  */
 type Mode = 'dawn' | 'behind' | 'dusk'
@@ -42,6 +46,8 @@ uniform float size;
 uniform float reach;
 uniform float light;    // 0 apagado, 1 com o sol no lugar
 uniform float warm;     // 0 cor dos pontos, 1 laranja
+uniform float time;     // segundos, para a água
+uniform vec3 lamp;      // o cursor, em px, e a força da luz dele
 uniform vec3 dot_;
 uniform vec3 disc_;
 uniform vec3 orange;
@@ -69,10 +75,22 @@ void main() {
   // no chão, a claridade rasante morre logo depois do horizonte
   float below = exp(min(height, 0.) / 5.) * (.08 + .7 * near);
 
+  // na água, o reflexo do sol desce em faixas que tremem devagar
+  float deep = max(-height, 0.);
+  float row = floor(deep / (cell * 2.));
+  float shown = clamp((horizon - sun.y + size) / (2. * size), 0., 1.);
+  float sway = .5 * sin(row * .9 + time * 1.3) + .5 * sin(row * .37 - time * .8);
+  float wide = size * (.8 + .26 * sway) * (1. + deep / (size * 2.6));
+  float band = smoothstep(wide, wide * .62, abs(p.x - sun.x - sway * size * .12));
+  float gap = smoothstep(-.3, .2, sin(row * 2.1 - time * .9 + sway));
+  float mirror = band * gap * exp(-deep / (size * 1.5)) * shown * (1. - sky);
+  below = max(below, mirror * .9);
+
   // o céu distante apaga por completo, em vez de virar uma grade
   float lum = max(mix(below, halo + air, sky) - .022, 0.) / .978 * light;
   // no alto do desenho a claridade some aos poucos, sem deixar uma borda
   lum *= smoothstep(0., 170., p.y);
+  lum += lamp.z * .24 * exp(-length(p - lamp.xy) / 70.);
   // cada ponto acende aos poucos conforme a luz passa do seu limiar
   float level = bayer8(at) + .012;
   float on = smoothstep(level, level + .07, lum);
@@ -82,7 +100,7 @@ void main() {
   float alpha = max(max(on * tone, disc * min(light * 1.6, 1.)), star * (.2 + .4 * hash(at + 3.)) * light);
 
   vec3 sunny = mix(disc_, orange, warm);
-  vec3 color = mix(dot_, sunny, max(disc, warm * near * near));
+  vec3 color = mix(dot_, sunny, max(max(disc, warm * near * near), warm * mirror));
   gl_FragColor = vec4(color * alpha, alpha);
 }`
 
@@ -138,6 +156,8 @@ function start(
     reach: at('reach'),
     light: at('light'),
     warm: at('warm'),
+    time: at('time'),
+    lamp: at('lamp'),
     dot: at('dot_'),
     disc: at('disc_'),
     orange: at('orange'),
@@ -157,6 +177,11 @@ function start(
   let frame = 0
   let last = 0
   let seen = false
+  /** na tela agora, e não só por perto */
+  let close = false
+  let clock = 0
+  // a lanterna do cursor: onde ele está e quanto ela brilha
+  const lamp = { x: 0, y: 0, z: 0, toX: 0, toY: 0, toZ: 0 }
   /** a luz chega de mansinho na primeira vez que o desenho aparece */
   let intro = still ? 1 : 0
   // o que a rolagem pede, e o que está na tela: um persegue o outro
@@ -234,9 +259,11 @@ function start(
     gl!.uniform2f(u.sun, rest.x + now.drift, rest.y + radius * (1 - 2 * now.rise))
     gl!.uniform1f(u.horizon, ground)
     gl!.uniform1f(u.size, radius)
-    gl!.uniform1f(u.reach, reach * small)
+    gl!.uniform1f(u.reach, reach * small * small)
     gl!.uniform1f(u.light, now.light * ease(intro))
     gl!.uniform1f(u.warm, now.warm)
+    gl!.uniform1f(u.time, clock)
+    gl!.uniform3f(u.lamp, lamp.x, lamp.y, lamp.z)
     gl!.drawArrays(gl!.TRIANGLES, 0, 3)
   }
 
@@ -253,8 +280,17 @@ function start(
     // atrás do cursor o sol anda mais devagar, e a distância é em px
     now.drift += (goal.drift - now.drift) * (1 - Math.exp(-passed * 3))
     apart += Math.abs(goal.drift - now.drift) / 400
+    const chase = 1 - Math.exp(-passed * 10)
+    lamp.x += (lamp.toX - lamp.x) * chase
+    lamp.y += (lamp.toY - lamp.y) * chase
+    lamp.z += (lamp.toZ - lamp.z) * (1 - Math.exp(-passed * 4))
+    apart += (Math.abs(lamp.toX - lamp.x) + Math.abs(lamp.toY - lamp.y)) / 400
+    apart += Math.abs(lamp.toZ - lamp.z)
+    // a água só anda com o horizonte na tela, e para com a pausa do rodapé
+    const water = ground < 1e5 && close && !still && !isPaused()
+    if (water) clock += passed
     draw()
-    frame = (seen && intro < 1) || apart > 0.0015 ? requestAnimationFrame(tick) : 0
+    frame = water || (seen && intro < 1) || apart > 0.0015 ? requestAnimationFrame(tick) : 0
   }
   function wake() {
     if (frame) return
@@ -276,13 +312,14 @@ function start(
   // só acompanha a rolagem quem está perto da tela
   const near = new IntersectionObserver(
     ([entry]) => {
+      close = entry.isIntersecting
       if (entry.isIntersecting) {
         seen = true
         window.addEventListener('scroll', onScroll, { passive: true })
         onScroll()
       } else window.removeEventListener('scroll', onScroll)
     },
-    { rootMargin: '200px' },
+    { rootMargin: '60px' },
   )
   near.observe(canvas)
 
@@ -301,6 +338,26 @@ function start(
     section.addEventListener('pointerleave', settle)
   }
 
+  // a lanterna: os pontos perto do cursor acendem
+  const shine = (e: PointerEvent) => {
+    if (!close || e.pointerType !== 'mouse') return
+    const box = canvas.getBoundingClientRect()
+    lamp.toX = e.clientX - box.left
+    lamp.toY = e.clientY - box.top
+    if (lamp.z < 0.02) Object.assign(lamp, { x: lamp.toX, y: lamp.toY })
+    lamp.toZ = 1
+    wake()
+  }
+  const dim = () => {
+    lamp.toZ = 0
+    wake()
+  }
+  if (!still) {
+    window.addEventListener('pointermove', shine, { passive: true })
+    document.documentElement.addEventListener('pointerleave', dim)
+  }
+  const unpause = subscribePaused(wake)
+
   const repaint = () => {
     colors()
     draw()
@@ -317,6 +374,9 @@ function start(
     window.removeEventListener('scroll', onScroll)
     section.removeEventListener('pointermove', follow)
     section.removeEventListener('pointerleave', settle)
+    window.removeEventListener('pointermove', shine)
+    document.documentElement.removeEventListener('pointerleave', dim)
+    unpause()
     window.removeEventListener('themechange', repaint)
     scheme.removeEventListener('change', repaint)
   }
