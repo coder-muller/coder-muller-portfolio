@@ -7,10 +7,13 @@ export type Dictionary = {
   meta: { title: string; description: string }
   nav: {
     skip: string
+    menu: string
     work: string
     services: string
+    about: string
     contact: string
     language: string
+    newTab: string
     themeLight: string
     themeDark: string
   }
@@ -57,7 +60,8 @@ export type Dictionary = {
     }
   }
   about: { photo: string; text: Duo; body: string; facts: [string, string][] }
-  contact: { title: Duo; write: string; copied: string }
+  contact: { title: Duo; write: string; copy: string; copied: string }
+  footer: { pause: string; play: string }
 }
 
 export const EMAIL = 'guilhermecoelhomuller@gmail.com'
@@ -86,10 +90,13 @@ const pt: Dictionary = {
   },
   nav: {
     skip: 'Pular para o conteúdo',
+    menu: 'Seções',
     work: 'Trabalhos',
     services: 'Serviços',
+    about: 'Sobre',
     contact: 'Contato',
     language: 'Switch to English',
+    newTab: 'abre em nova aba',
     themeLight: 'Ativar modo claro',
     themeDark: 'Ativar modo escuro',
   },
@@ -209,8 +216,10 @@ const pt: Dictionary = {
       'Conte o que a sua empresa precisa e eu respondo com uma proposta.',
     ],
     write: 'Escrever para mim',
+    copy: 'Copiar email',
     copied: 'Email copiado',
   },
+  footer: { pause: 'Pausar animações', play: 'Retomar animações' },
 }
 
 const en: Dictionary = {
@@ -221,10 +230,13 @@ const en: Dictionary = {
   },
   nav: {
     skip: 'Skip to content',
+    menu: 'Sections',
     work: 'Work',
     services: 'Services',
+    about: 'About',
     contact: 'Contact',
     language: 'Mudar para português',
+    newTab: 'opens in a new tab',
     themeLight: 'Switch to light mode',
     themeDark: 'Switch to dark mode',
   },
@@ -341,8 +353,10 @@ const en: Dictionary = {
   contact: {
     title: ['Let’s talk.', 'Tell me what your company needs and I’ll reply with a proposal.'],
     write: 'Write to me',
+    copy: 'Copy email',
     copied: 'Email copied',
   },
+  footer: { pause: 'Pause animations', play: 'Resume animations' },
 }
 
 export const dictionaries: Record<Locale, Dictionary> = { pt, en }

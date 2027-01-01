@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { EMAIL, socials } from '../i18n/content'
+import { EMAIL } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
 import Dither from './Dither'
 
@@ -13,6 +13,8 @@ export default function Contact() {
     try {
       await navigator.clipboard.writeText(EMAIL)
     } catch {
+      // sem acesso à área de transferência, o clique ainda leva a algum lugar
+      window.location.href = `mailto:${EMAIL}`
       return
     }
     setCopied(true)
@@ -24,7 +26,7 @@ export default function Contact() {
     <section id="contact" className="contact">
       <div className="canvas dusk">
         <Dither scene="contact" follow />
-        <div className="dusk-text">
+        <div className="dusk-text" data-reveal="">
           <h2>{t.contact.title[0]}</h2>
           <p className="medium">{t.contact.title[1]}</p>
           <p className="actions">
@@ -44,24 +46,39 @@ export default function Contact() {
                 />
               </svg>
             </a>
-            <button type="button" onClick={copy} aria-live="polite" className="link">
-              {copied ? t.contact.copied : EMAIL}
+            <button
+              type="button"
+              onClick={copy}
+              className="link copy"
+              data-copied={copied || undefined}
+              aria-label={`${t.contact.copy}: ${EMAIL}`}
+            >
+              <span className="copy-text">
+                <span>{EMAIL}</span>
+                <span aria-hidden>{t.contact.copied}</span>
+              </span>
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <g className="copy-sheets">
+                  <rect x="7" y="7" width="9.500" height="9.500" rx="2.200" />
+                  <path d="M13 4.500H5.700A2.200 2.200 0 0 0 3.500 6.700V13" />
+                </g>
+                <path className="copy-done" d="m4.500 10.500 3.600 3.600 7.400-8" pathLength={1} />
+              </svg>
             </button>
+            <span role="status" className="sr-only">
+              {copied ? t.contact.copied : ''}
+            </span>
           </p>
         </div>
       </div>
-      <footer className="wrap">
-        <ul>
-          {socials.map((s) => (
-            <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer">
-                {s.label}
-                <span>{s.handle}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </footer>
     </section>
   )
 }

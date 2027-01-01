@@ -1,22 +1,21 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { LINKS, type Duo as DuoText } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
 import CalendarApp from './CalendarApp'
 import Dither from './Dither'
-import Duo from './Duo'
 import Macbook from './Macbook'
+import Named from './Named'
 import Notch from './Notch'
+import Out from './Out'
 import Sale from './Sale'
 
 function Caption({ text, href, link }: { text: DuoText; href: string; link: string }) {
   return (
     <figcaption>
-      <p className="body">
-        <Duo>{text}</Duo>
-      </p>
-      <a href={href} target="_blank" rel="noopener noreferrer" className="link">
+      <Named className="body">{text}</Named>
+      <Out href={href} className="link" arrow>
         {link}
-      </a>
+      </Out>
     </figcaption>
   )
 }
@@ -25,7 +24,7 @@ export function Calendar() {
   const { t } = useLocale()
   const text = t.work.calendar
   return (
-    <figure id="work" className="calendar">
+    <figure className="calendar">
       <div className="canvas canvas-wide">
         <Dither scene="calendar" />
         <CalendarApp />
@@ -39,7 +38,7 @@ function Checkout() {
   const { t } = useLocale()
   const text = t.work.checkout
   return (
-    <figure>
+    <figure data-reveal="">
       <div className="canvas canvas-tall">
         <Dither scene="checkout" />
         <Sale />
@@ -54,7 +53,7 @@ function LightNotch() {
   const [awake, setAwake] = useState(false)
   const text = t.work.notch
   return (
-    <figure>
+    <figure data-reveal="" style={{ '--order': 1 } as CSSProperties}>
       <Notch awake={awake}>
         {(notch) => (
           <div className="canvas canvas-tall">

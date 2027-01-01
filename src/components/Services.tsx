@@ -7,8 +7,10 @@ import { useLocale } from '../i18n/locale'
 import Digit from './Digit'
 import Duo from './Duo'
 import Dither from './Dither'
+import Named from './Named'
 
-type Demo = { active: boolean; still: boolean }
+/** `seen`: a peça está na tela; `active`: e pode andar sozinha; `still`: não pode. */
+type Demo = { active: boolean; still: boolean; seen: boolean }
 
 function Tile({
   area,
@@ -24,10 +26,8 @@ function Tile({
   const reduced = useReduced()
   return (
     <li ref={root} className={`tile tile-${area}`} data-in={inView || reduced || undefined}>
-      <div className="tile-demo">{children({ active: inView && !reduced, still: reduced })}</div>
-      <p className="medium">
-        <Duo>{text}</Duo>
-      </p>
+      <div className="tile-demo">{children({ active: inView && !reduced, still: reduced, seen: inView })}</div>
+      <Named className="medium">{text}</Named>
     </li>
   )
 }
@@ -35,7 +35,7 @@ function Tile({
 const CARD = 76
 
 // A noite passa e o trabalho aparece feito, um aviso por vez.
-function Automation({ active, still }: Demo) {
+function Automation({ active, still }: Pick<Demo, 'active' | 'still'>) {
   const { t } = useLocale()
   const { label, events } = t.services.night
   const beat = useBeat(active, 1900) + 2
@@ -89,7 +89,7 @@ function Automation({ active, still }: Demo) {
 const RESULT = 64
 
 // Alguém procura, e a padaria sobe do fim da lista para o topo.
-function Site({ active, still }: Demo) {
+function Site({ active, still }: Pick<Demo, 'active' | 'still'>) {
   const { t } = useLocale()
   const d = t.services.search
   const typingBeats = d.query.length + 4
@@ -140,7 +140,7 @@ const LINE = POINTS.slice(1).reduce(
 )
 
 // O dia em foco anda sozinho; com o cursor em cima, quem escolhe é a pessoa.
-function Dashboard({ active, still }: Demo) {
+function Dashboard({ active, still }: Pick<Demo, 'active' | 'still'>) {
   const { locale, t } = useLocale()
   const [picked, setPicked] = useState<number | null>(null)
   const beat = useBeat(active && picked === null, 1500)
@@ -225,18 +225,26 @@ const REACH = 36 // quanto a divisa se afasta do meio, em %
 
 // O mesmo produto, do rabisco à tela pronta. Uma mola só conduz a divisa: ela
 // persegue um vaivém contínuo e, com o cursor ou o dedo em cima, a pessoa. Só
-// `transform` muda, então nada é redesenhado no caminho.
-function Product({ active, still }: Demo) {
+// `transform` muda, então nada é redesenhado no caminho. Sem movimento
+// automático, a divisa fica onde a pessoa a deixou, mas continua na mão dela.
+function Product({ seen, still }: Pick<Demo, 'seen' | 'still'>) {
   const { t } = useLocale()
   const { notes, ...app } = t.services.craft
   const root = useRef<HTMLDivElement>(null)
   const draft = useRef<HTMLDivElement>(null)
   const paper = useRef<HTMLDivElement>(null)
   const edge = useRef<HTMLElement>(null)
-  const move = useRef({ at: 50, speed: 0, phase: Math.PI / 2, held: null as number | null })
+  const move = useRef({
+    at: 50,
+    speed: 0,
+    phase: Math.PI / 2,
+    held: null as number | null,
+    rest: 50,
+  })
 
   useEffect(() => {
-    if (!active || still) return
+    if (!seen) return
+    move.current.rest = move.current.at
     let width = root.current!.clientWidth
     const observer = new ResizeObserver(() => {
       width = root.current!.clientWidth
@@ -248,8 +256,8 @@ function Product({ active, still }: Demo) {
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
       const m = move.current
-      if (m.held === null) m.phase += (dt * 2 * Math.PI) / SWEEP
-      const goal = m.held ?? 50 - REACH * Math.cos(m.phase)
+      if (m.held === null && !still) m.phase += (dt * 2 * Math.PI) / SWEEP
+      const goal = m.held ?? (still ? m.rest : 50 - REACH * Math.cos(m.phase))
       // na mão a mola é firme; sozinha, macia
       const [stiffness, damping] = m.held === null ? [90, 19] : [520, 44]
       for (let k = 0; k < 4; k++) {
@@ -265,7 +273,7 @@ function Product({ active, still }: Demo) {
       cancelAnimationFrame(raf)
       observer.disconnect()
     }
-  }, [active, still])
+  }, [seen, still])
 
   function hold(e: PointerEvent<HTMLDivElement>) {
     const box = e.currentTarget.getBoundingClientRect()
@@ -276,6 +284,7 @@ function Product({ active, still }: Demo) {
     const m = move.current
     const angle = Math.acos(Math.min(Math.max((50 - m.at) / REACH, -1), 1))
     m.phase = m.speed < 0 ? -angle : angle
+    m.rest = m.at
     m.held = null
   }
 
@@ -353,7 +362,7 @@ export default function Services() {
   const [automation, product, site, dashboard] = t.services.items
   return (
     <section id="services" className="services wrap">
-      <h2 className="display">
+      <h2 className="display" data-reveal="">
         <Duo>{t.services.title}</Duo>
       </h2>
       <ul className="bento">
