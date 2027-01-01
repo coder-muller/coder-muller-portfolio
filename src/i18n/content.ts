@@ -7,6 +7,7 @@ export type Dictionary = {
   meta: { title: string; description: string }
   nav: {
     skip: string
+    menu: string
     work: string
     services: string
     contact: string
@@ -86,6 +87,7 @@ const pt: Dictionary = {
   },
   nav: {
     skip: 'Pular para o conteúdo',
+    menu: 'Seções',
     work: 'Trabalhos',
     services: 'Serviços',
     contact: 'Contato',
@@ -221,6 +223,7 @@ const en: Dictionary = {
   },
   nav: {
     skip: 'Skip to content',
+    menu: 'Sections',
     work: 'Work',
     services: 'Services',
     contact: 'Contact',

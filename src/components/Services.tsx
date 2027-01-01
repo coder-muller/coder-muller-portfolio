@@ -7,6 +7,7 @@ import { useLocale } from '../i18n/locale'
 import Digit from './Digit'
 import Duo from './Duo'
 import Dither from './Dither'
+import Named from './Named'
 
 type Demo = { active: boolean; still: boolean }
 
@@ -25,9 +26,7 @@ function Tile({
   return (
     <li ref={root} className={`tile tile-${area}`} data-in={inView || reduced || undefined}>
       <div className="tile-demo">{children({ active: inView && !reduced, still: reduced })}</div>
-      <p className="medium">
-        <Duo>{text}</Duo>
-      </p>
+      <Named className="medium">{text}</Named>
     </li>
   )
 }

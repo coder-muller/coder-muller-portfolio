@@ -1,6 +1,7 @@
 import About from './components/About'
 import Contact from './components/Contact'
 import Duo from './components/Duo'
+import Footer from './components/Footer'
 import Nav from './components/Nav'
 import Services from './components/Services'
 import Work, { Calendar } from './components/Work'
@@ -27,8 +28,13 @@ function Page() {
           </p>
         </section>
 
-        <Calendar />
-        <Work />
+        <section id="work" aria-labelledby="work-title">
+          <h2 id="work-title" className="sr-only">
+            {t.nav.work}
+          </h2>
+          <Calendar />
+          <Work />
+        </section>
 
         <Services />
 
@@ -36,6 +42,7 @@ function Page() {
 
         <Contact />
       </main>
+      <Footer />
     </>
   )
 }

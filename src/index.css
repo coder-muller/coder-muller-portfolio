@@ -162,6 +162,11 @@ button {
   text-wrap: pretty;
 }
 
+/* título e descrição correm juntos, como uma frase só */
+.named > * {
+  display: inline;
+}
+
 .link {
   position: relative;
   font-weight: 500;
@@ -409,7 +414,7 @@ figcaption {
   padding-top: 18px;
 }
 
-figcaption p {
+figcaption .named {
   max-width: 36em;
 }
 
@@ -1420,7 +1425,7 @@ figcaption p {
   grid-column: span 5;
 }
 
-.tile > p {
+.tile > .named {
   max-width: 25em;
 }
 
@@ -2101,7 +2106,7 @@ figcaption p {
   outline-color: #ffffff;
 }
 
-.contact footer {
+.footer {
   display: flex;
   flex-direction: row-reverse;
   align-items: baseline;
@@ -2110,19 +2115,19 @@ figcaption p {
   padding: 16px 0 20px;
 }
 
-.contact footer ul {
+.footer ul {
   display: flex;
   gap: 24px;
   font-weight: 500;
 }
 
-.contact footer a {
+.footer a {
   display: inline-block;
   padding: 12px 0;
 }
 
 /* o nome de usuário só cabe, e só ajuda, na lista do celular */
-.contact footer a span {
+.footer a span {
   display: none;
 }
 
@@ -2206,20 +2211,20 @@ figcaption p {
     grid-template-columns: 1fr;
   }
 
-  .contact footer {
+  .footer {
     display: block;
     padding: 20px 0 calc(28px + env(safe-area-inset-bottom));
   }
 
-  .contact footer ul {
+  .footer ul {
     display: block;
   }
 
-  .contact footer li {
+  .footer li {
     border-bottom: 1px solid var(--line);
   }
 
-  .contact footer a {
+  .footer a {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2228,11 +2233,11 @@ figcaption p {
     font-size: 1.0625rem;
   }
 
-  .contact footer a:active {
+  .footer a:active {
     opacity: 0.6;
   }
 
-  .contact footer a span {
+  .footer a span {
     display: inline;
     color: var(--soft);
   }

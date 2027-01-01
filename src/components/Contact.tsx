@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { EMAIL, socials } from '../i18n/content'
+import { EMAIL } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
 import Dither from './Dither'
 
@@ -50,18 +50,6 @@ export default function Contact() {
           </p>
         </div>
       </div>
-      <footer className="wrap">
-        <ul>
-          {socials.map((s) => (
-            <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer">
-                {s.label}
-                <span>{s.handle}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </footer>
     </section>
   )
 }

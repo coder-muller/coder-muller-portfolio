@@ -3,17 +3,15 @@ import { LINKS, type Duo as DuoText } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
 import CalendarApp from './CalendarApp'
 import Dither from './Dither'
-import Duo from './Duo'
 import Macbook from './Macbook'
+import Named from './Named'
 import Notch from './Notch'
 import Sale from './Sale'
 
 function Caption({ text, href, link }: { text: DuoText; href: string; link: string }) {
   return (
     <figcaption>
-      <p className="body">
-        <Duo>{text}</Duo>
-      </p>
+      <Named className="body">{text}</Named>
       <a href={href} target="_blank" rel="noopener noreferrer" className="link">
         {link}
       </a>
@@ -25,7 +23,7 @@ export function Calendar() {
   const { t } = useLocale()
   const text = t.work.calendar
   return (
-    <figure id="work" className="calendar">
+    <figure className="calendar">
       <div className="canvas canvas-wide">
         <Dither scene="calendar" />
         <CalendarApp />

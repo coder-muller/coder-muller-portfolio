@@ -13,7 +13,7 @@ export default function Nav() {
         {t.nav.skip}
       </a>
       <a href="#top">Guilherme Müller</a>
-      <nav>
+      <nav aria-label={t.nav.menu}>
         <a href="#work" className="wide">
           {t.nav.work}
         </a>
@@ -24,6 +24,7 @@ export default function Nav() {
         <button
           type="button"
           aria-label={t.nav.language}
+          lang={locale === 'pt' ? 'en' : 'pt-BR'}
           onClick={() => setLocale(locale === 'pt' ? 'en' : 'pt')}
         >
           {locale === 'pt' ? 'EN' : 'PT'}
