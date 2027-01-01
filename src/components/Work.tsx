@@ -7,7 +7,6 @@ import Named from './Named'
 import Notch from './Notch'
 import Out from './Out'
 import Sale from './Sale'
-import Sky from './Sky'
 
 function Caption({ text, href, link }: { text: DuoText; href: string; link: string }) {
   return (
@@ -25,8 +24,7 @@ export function Calendar() {
   const text = t.work.calendar
   return (
     <figure className="calendar">
-      <Sky mode="behind" over=".window" size={96} reach={330} bleed={[360, 0]} />
-      <div className="stand stand-wide" data-reveal="">
+      <div className="stand stand-wide">
         <CalendarApp />
       </div>
       <Caption text={text.text} href={LINKS.calendar} link={text.link} />
@@ -38,9 +36,8 @@ function Checkout() {
   const { t } = useLocale()
   const text = t.work.checkout
   return (
-    <figure>
-      <Sky mode="behind" over=".sale-card" size={64} reach={230} bleed={[300, 0]} />
-      <div className="stand stand-tall" data-reveal="">
+    <figure data-reveal="">
+      <div className="stand stand-tall">
         <Sale />
       </div>
       <Caption text={text.text} href={LINKS.checkout} link={text.link} />

@@ -2,30 +2,26 @@ import { useEffect, useRef } from 'react'
 import { isPaused, subscribePaused } from '../lib/motion'
 
 /**
- * O céu da página: um sol em pontinhos, sem caixa em volta, desenhado por cima do
- * fundo. Cada seção tem o seu, e a rolagem o conduz:
+ * O céu da página: um sol em pontinhos sobre o horizonte, sem caixa em volta,
+ * desenhado por cima do fundo. São dois, e a rolagem os conduz:
  *
- * - `dawn`: nasce no horizonte ao abrir a página e se põe quando ela desce, como
- *   se descesse junto com quem lê para reaparecer atrás do próximo objeto;
- * - `behind`: nasce por trás de um objeto (a janela, o cupom) quando ele chega;
+ * - `dawn`: nasce no horizonte ao abrir a página e se põe quando ela desce;
  * - `dusk`: desce até o horizonte no fim da página, e fica laranja.
  *
- * Onde há horizonte, embaixo dele há água: o reflexo do sol desce em faixas que
- * tremem devagar. E os pontos perto do cursor acendem, como sob uma lanterna.
+ * Embaixo do horizonte há água: o reflexo do sol desce em faixas que tremem
+ * devagar. Os pontos acendem aos poucos, não de uma vez, e os que ficam perto do
+ * cursor acendem como sob uma lanterna.
  *
- * O desenho é calculado na placa de vídeo, um pixel por ponto. Sem água na tela,
- * só roda enquanto a luz se move. Os pontos acendem aos poucos, não de uma vez: é isso que deixa o
- * pontilhado suave.
+ * O desenho é calculado na placa de vídeo, um pixel por ponto, e só roda com o
+ * horizonte na tela.
  */
-type Mode = 'dawn' | 'behind' | 'dusk'
+type Mode = 'dawn' | 'dusk'
 
 type Props = {
   mode: Mode
-  /** o objeto atrás do qual o sol nasce: um seletor, procurado dentro da seção */
-  over?: string
-  /** sem objeto: a posição do sol ao longo da seção, de 0 a 1 */
+  /** a posição do sol ao longo da seção, de 0 a 1 */
   x?: number
-  /** a altura do horizonte na seção, de 0 a 1; sem ela, não há chão */
+  /** a altura do horizonte na seção, de 0 a 1 */
   horizon?: number
   /** raio do sol e alcance da claridade, em px (encolhem em telas estreitas) */
   size: number
@@ -138,10 +134,7 @@ const CELL = 3
 const clamp = (n: number) => Math.min(Math.max(n, 0), 1)
 const ease = (n: number) => 1 - (1 - n) ** 3
 
-function start(
-  canvas: HTMLCanvasElement,
-  props: Required<Omit<Props, 'over'>> & Pick<Props, 'over'>,
-) {
+function start(canvas: HTMLCanvasElement, props: Required<Props>) {
   const section = canvas.parentElement!
   const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: true })
   if (!gl || gl.isContextLost()) return
@@ -164,15 +157,15 @@ function start(
   }
   gl.clearColor(0, 0, 0, 0)
 
-  const { mode, over, x, horizon, size, reach, bleed } = props
+  const { mode, x, horizon, size, reach, bleed } = props
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   let point = CELL
   let width = 0
   let height = 0
-  /** onde o sol repousa, em px do desenho: no horizonte ou na borda do objeto */
+  /** onde o sol repousa, em px do desenho: no horizonte */
   let rest = { x: 0, y: 0 }
-  let ground = 1e6
+  let ground = 0
   let small = 1
   let frame = 0
   let last = 0
@@ -210,15 +203,8 @@ function start(
     canvas.style.height = `${canvas.height * point}px`
     small = Math.min(1, 0.55 + width / 1600)
 
-    const target = over ? section.querySelector(over) : null
-    if (target) {
-      const edge = target.getBoundingClientRect()
-      rest = { x: edge.left + edge.width * x, y: edge.top - box.top + bleed[0] }
-      ground = 1e6
-    } else {
-      ground = bleed[0] + box.height * horizon
-      rest = { x: width * x, y: ground }
-    }
+    ground = bleed[0] + box.height * horizon
+    rest = { x: width * x, y: ground }
     aim()
     draw()
   }
@@ -226,16 +212,10 @@ function start(
   /** lê a rolagem e decide onde o sol deve estar */
   function aim() {
     const view = window.innerHeight
-    const top = canvas.getBoundingClientRect().top
     if (mode === 'dawn') {
       const gone = still ? 0 : clamp(window.scrollY / (view * 0.7))
       goal.rise = 0.55 - 0.7 * gone
       goal.light = 1 - 0.85 * gone
-    } else if (mode === 'behind') {
-      // de quando a borda do objeto entra por baixo até ela passar do meio da tela
-      const come = still ? 1 : clamp((view * 0.85 - (top + rest.y)) / (view * 0.5))
-      goal.rise = 0.56 * ease(come)
-      goal.light = ease(come)
     } else {
       const left = document.documentElement.scrollHeight - window.scrollY - view
       const come = still ? 1 : clamp(1 - left / (view * 0.7))
@@ -287,7 +267,7 @@ function start(
     apart += (Math.abs(lamp.toX - lamp.x) + Math.abs(lamp.toY - lamp.y)) / 400
     apart += Math.abs(lamp.toZ - lamp.z)
     // a água só anda com o horizonte na tela, e para com a pausa do rodapé
-    const water = ground < 1e5 && close && !still && !isPaused()
+    const water = close && !still && !isPaused()
     if (water) clock += passed
     draw()
     frame = water || (seen && intro < 1) || apart > 0.0015 ? requestAnimationFrame(tick) : 0
@@ -301,8 +281,6 @@ function start(
   colors()
   const resize = new ResizeObserver(measure)
   resize.observe(section)
-  const target = over ? section.querySelector(over) : null
-  if (target) resize.observe(target)
   window.addEventListener('resize', measure)
 
   const onScroll = () => {
@@ -333,7 +311,7 @@ function start(
     goal.drift = 0
     wake()
   }
-  if (mode !== 'behind' && !still) {
+  if (!still) {
     section.addEventListener('pointermove', follow)
     section.addEventListener('pointerleave', settle)
   }
@@ -382,15 +360,7 @@ function start(
   }
 }
 
-export default function Sky({
-  mode,
-  over,
-  x = 0.5,
-  horizon = 1,
-  size,
-  reach,
-  bleed = [0, 0],
-}: Props) {
+export default function Sky({ mode, x = 0.5, horizon = 1, size, reach, bleed = [0, 0] }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [up, down] = bleed
 
@@ -399,7 +369,7 @@ export default function Sky({
     let stop: (() => void) | undefined
     const begin = () => {
       stop?.()
-      stop = start(canvas, { mode, over, x, horizon, size, reach, bleed: [up, down] })
+      stop = start(canvas, { mode, x, horizon, size, reach, bleed: [up, down] })
     }
     begin()
     // o celular pode descartar o desenho com a aba em segundo plano
@@ -411,7 +381,7 @@ export default function Sky({
       canvas.removeEventListener('webglcontextlost', lost)
       canvas.removeEventListener('webglcontextrestored', begin)
     }
-  }, [mode, over, x, horizon, size, reach, up, down])
+  }, [mode, x, horizon, size, reach, up, down])
 
   return <canvas ref={ref} className="sky" aria-hidden />
 }
