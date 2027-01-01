@@ -4,7 +4,7 @@ import { spread } from './spread'
 export type Theme = 'light' | 'dark'
 
 const STORAGE_KEY = 'theme'
-const PAGE: Record<Theme, string> = { light: '#ffffff', dark: '#111111' }
+const PAGE: Record<Theme, string> = { light: '#ffffff', dark: '#0b0c0e' }
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 // Sem escolha salva, o tema segue o sistema. O script inline no index.html

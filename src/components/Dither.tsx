@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Um nascer do sol visto do espaço, em pontinhos: o mesmo horizonte serve a página
- * inteira, e cada painel mostra um pedaço dele. O desenho é calculado na placa de
+ * Um nascer do sol visto do espaço, em pontinhos, dentro de um quadro: o papel de
+ * parede do Mac e a foto do produto de exemplo. O céu da página é components/Sky.tsx. O desenho é calculado na placa de
  * vídeo, um pixel por ponto, e só roda enquanto a luz se move.
  */
 type Scene = {
@@ -19,11 +19,7 @@ type Scene = {
 }
 
 const SCENES = {
-  calendar: { sun: [0.8, 0.965], radius: [2.4, 900], tilt: 5, size: 54, reach: 460 },
-  checkout: { sun: [0.86, 0.17], radius: [1.5, 600], tilt: -24, size: 40, reach: 230 },
   desktop: { sun: [0.5, 0.37], radius: [0.62, 700], tilt: 0, size: 62, reach: 460 },
-  notch: { sun: [0.5, 0.66], radius: [1.7, 700], tilt: 0, size: 46, reach: 400 },
-  contact: { sun: [0.76, 0.4], radius: [1.05, 900], tilt: 13, size: 58, reach: 420 },
   product: { sun: [0.62, 0.42], radius: [1.3, 260], tilt: 12, size: 30, reach: 150 },
 } satisfies Record<string, Scene>
 

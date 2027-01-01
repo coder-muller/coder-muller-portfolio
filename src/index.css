@@ -29,6 +29,9 @@
   --orange-text: #b84a08;
   --night: 0;
   --orange: #f0701f;
+  /* o céu: pontos e sol na cor da tinta de cada tema */
+  --sky-dot: #111111;
+  --sky-sun: #111111;
   --edge: 20px;
   --radius: 20px;
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
@@ -53,7 +56,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --page: #111111;
+    --page: #0b0c0e;
+    --sky-dot: #eceef2;
+    --sky-sun: #eceef2;
     --ink: #f2f2f2;
     --soft: #8f8f8f;
     --button: #f2f2f2;
@@ -68,7 +73,9 @@
 }
 
 :root[data-theme='dark'] {
-  --page: #111111;
+  --page: #0b0c0e;
+  --sky-dot: #eceef2;
+  --sky-sun: #eceef2;
   --ink: #f2f2f2;
   --soft: #8f8f8f;
   --button: #f2f2f2;
@@ -253,15 +260,16 @@ button {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--page);
   box-shadow: 0 1px 0 transparent;
   transition:
     transform 0.45s var(--glide),
     opacity 0.3s,
+    background-color 0.3s,
     box-shadow 0.3s;
 }
 
 .bar[data-stuck] {
+  background: var(--page);
   box-shadow: 0 1px 0 var(--line);
 }
 
@@ -405,27 +413,42 @@ button {
   scroll-margin-top: 104px;
 }
 
-/* Abertura */
-.hero {
-  padding: clamp(56px, 10vh, 120px) 0 clamp(48px, 7.5vh, 84px);
+/* O céu fica atrás de tudo, sem caixa: cada seção tem o seu sol (ver
+   components/Sky.tsx), que passa dos limites dela e some no fundo da página. */
+main {
+  isolation: isolate;
 }
 
-/* Trabalhos */
-.canvas {
-  position: relative;
-  overflow: clip;
-  border-radius: var(--radius);
-  background: #0b0c0e;
-}
-
-/* no tema escuro, um fio separa o painel da página */
-.canvas::after {
-  content: '';
+.sky {
   position: absolute;
-  inset: 0;
-  border: 1px solid rgb(255 255 255 / calc(var(--night) * 0.09));
-  border-radius: inherit;
+  z-index: -1;
+  max-width: none;
+  image-rendering: pixelated;
   pointer-events: none;
+}
+
+.hero,
+figure,
+.dusk {
+  position: relative;
+}
+
+/* Abertura: a primeira tela é o amanhecer, com o texto no alto e o sol embaixo */
+.hero {
+  min-height: calc(100svh - 84px);
+  padding-top: clamp(40px, 9vh, 112px);
+}
+
+.hero .display {
+  max-width: 16em;
+  font-size: clamp(2.375rem, 5.6vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+/* Trabalhos: cada produto fica solto no céu, com o sol nascendo atrás dele */
+.stand {
+  position: relative;
 }
 
 picture {
@@ -447,10 +470,7 @@ picture > source {
 
 .calendar {
   margin-inline: var(--edge);
-}
-
-.canvas-wide {
-  padding: clamp(18px, 4.6vw, 76px) clamp(14px, 5vw, 90px);
+  padding-top: clamp(150px, 26vh, 280px);
 }
 
 .window {
@@ -515,15 +535,16 @@ figcaption .named {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 72px 20px;
-  margin-top: clamp(64px, 8vw, 112px);
+  margin-top: clamp(150px, 22vw, 300px);
 }
 
 .pair figcaption {
   flex-direction: column;
 }
 
-.canvas-tall {
+.stand-tall {
   aspect-ratio: 1 / 1.02;
+  border-radius: var(--radius);
 }
 
 /* Venda: lê os produtos, cobra no Pix e emite a nota */
@@ -916,7 +937,7 @@ figcaption .named {
 }
 
 /* Notch: --u é um ponto do macOS, na escala do painel */
-.canvas-tall {
+.stand-tall {
   container-type: inline-size;
 }
 
@@ -2130,23 +2151,20 @@ figcaption .named {
 
 /* Contato: o texto fica no lado escuro do planeta */
 .contact {
-  padding-top: clamp(120px, 14vw, 200px);
+  padding-top: clamp(80px, 10vw, 140px);
 }
 
+/* o dia termina aqui: o sol desce até o horizonte e fica laranja */
 .dusk {
   display: flex;
-  align-items: flex-end;
-  min-height: min(760px, 86svh);
-  margin-inline: var(--edge);
-  color: #ffffff;
+  align-items: center;
+  min-height: 100svh;
 }
 
 .dusk-text {
-  position: relative;
-  z-index: 2;
-  width: min(1240px, 100% - 40px);
+  width: min(1240px, 100% - var(--edge) * 2);
   margin-inline: auto;
-  padding: 48px 0 clamp(36px, 5vw, 72px);
+  padding-bottom: 16svh;
 }
 
 .dusk h2 {
@@ -2175,6 +2193,7 @@ figcaption .named {
   letter-spacing: -0.015em;
   transition:
     background-color 0.25s,
+    color 0.25s,
     scale 0.3s var(--glide);
 }
 
@@ -2189,7 +2208,8 @@ figcaption .named {
 
 @media (hover: hover) {
   .call:hover {
-    background: #ffffff;
+    background: var(--ink);
+    color: var(--page);
   }
 
   .call:hover svg {
@@ -2282,10 +2302,6 @@ figcaption .named {
   }
 }
 
-.dusk :focus-visible {
-  outline-color: #ffffff;
-}
-
 .footer {
   display: flex;
   flex-direction: row-reverse;
@@ -2348,20 +2364,12 @@ figcaption .named {
 
 /* Entrada: o texto assenta, a janela sobe para dentro da pintura */
 @media (prefers-reduced-motion: no-preference) {
-  .hero > * {
+  .hero .wrap > * {
     animation: settle 1s var(--glide) backwards;
   }
 
-  .hero > :nth-child(2) {
+  .hero .wrap > :nth-child(2) {
     animation-delay: 0.08s;
-  }
-
-  .calendar .canvas {
-    animation: fade 1.2s 0.15s backwards;
-  }
-
-  .window {
-    animation: rise 1.5s 0.2s var(--glide) backwards;
   }
 }
 
@@ -2401,7 +2409,7 @@ figcaption .named {
 
 /* a venda tem altura própria: em colunas estreitas, o quadro a acompanha */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .canvas-tall {
+  .stand-tall {
     aspect-ratio: auto;
     height: 480px;
   }
@@ -2426,9 +2434,18 @@ figcaption .named {
     display: none;
   }
 
-  /* a janela sai pela direita: no celular ela continua legível */
-  .canvas-wide {
-    padding: 44px 0 56px;
+  .hero {
+    min-height: calc(100svh - 68px);
+  }
+
+  /* no celular o texto fica no alto: embaixo, a tela é do sol */
+  .dusk {
+    align-items: flex-start;
+    padding-top: 6svh;
+  }
+
+  .dusk-text {
+    padding-bottom: 0;
   }
 
   figcaption {
@@ -2486,10 +2503,6 @@ figcaption .named {
     grid-template-columns: 1fr;
   }
 
-  .dusk {
-    min-height: 620px;
-  }
-
   .tile {
     grid-column: span 12;
     gap: 26px;
@@ -2531,7 +2544,7 @@ figcaption .named {
     height: 410px;
   }
 
-  .canvas-tall {
+  .stand-tall {
     aspect-ratio: 1 / 1.24;
   }
 
@@ -2540,7 +2553,7 @@ figcaption .named {
     padding: 22px 20px 20px;
   }
 
-  .canvas-tall:has(.sale) {
+  .stand-tall:has(.sale) {
     aspect-ratio: auto;
     height: 470px;
   }
