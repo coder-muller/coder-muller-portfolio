@@ -5,11 +5,13 @@ import Footer from './components/Footer'
 import Nav from './components/Nav'
 import Services from './components/Services'
 import Work, { Calendar } from './components/Work'
+import { useReveal } from './hooks/useReveal'
 import { LocaleProvider } from './i18n/LocaleProvider'
 import { useLocale } from './i18n/locale'
 
 function Page() {
   const { t } = useLocale()
+  useReveal()
   return (
     <>
       <Nav />

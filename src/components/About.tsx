@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useLocale } from '../i18n/locale'
 import Picture from './Picture'
 
@@ -6,7 +7,7 @@ export default function About() {
 
   return (
     <section id="about" className="about wrap">
-      <div className="portrait">
+      <div className="portrait" data-reveal="">
         <Picture
           name="/me"
           widths={[600, 768]}
@@ -17,7 +18,7 @@ export default function About() {
           loading="lazy"
         />
       </div>
-      <div className="about-text">
+      <div className="about-text" data-reveal="" style={{ '--order': 1 } as CSSProperties}>
         <div>
           <h2 className="display">
             {t.about.text[0]}

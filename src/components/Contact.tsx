@@ -24,7 +24,7 @@ export default function Contact() {
     <section id="contact" className="contact">
       <div className="canvas dusk">
         <Dither scene="contact" follow />
-        <div className="dusk-text">
+        <div className="dusk-text" data-reveal="">
           <h2>{t.contact.title[0]}</h2>
           <p className="medium">{t.contact.title[1]}</p>
           <p className="actions">

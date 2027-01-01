@@ -2226,6 +2226,21 @@ figcaption .named {
   }
 }
 
+/* Ao rolar: cada bloco assenta uma vez, como o texto da abertura (ver
+   hooks/useReveal.ts). --order atrasa o segundo de um par. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal='wait'] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  [data-reveal='in'] {
+    transition:
+      opacity 0.7s calc(var(--order, 0) * 90ms),
+      transform 1s calc(var(--order, 0) * 90ms) var(--glide);
+  }
+}
+
 @keyframes settle {
   from {
     opacity: 0;

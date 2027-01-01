@@ -352,7 +352,7 @@ export default function Services() {
   const [automation, product, site, dashboard] = t.services.items
   return (
     <section id="services" className="services wrap">
-      <h2 className="display">
+      <h2 className="display" data-reveal="">
         <Duo>{t.services.title}</Duo>
       </h2>
       <ul className="bento">

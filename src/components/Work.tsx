@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { LINKS, type Duo as DuoText } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
 import CalendarApp from './CalendarApp'
@@ -37,7 +37,7 @@ function Checkout() {
   const { t } = useLocale()
   const text = t.work.checkout
   return (
-    <figure>
+    <figure data-reveal="">
       <div className="canvas canvas-tall">
         <Dither scene="checkout" />
         <Sale />
@@ -52,7 +52,7 @@ function LightNotch() {
   const [awake, setAwake] = useState(false)
   const text = t.work.notch
   return (
-    <figure>
+    <figure data-reveal="" style={{ '--order': 1 } as CSSProperties}>
       <Notch awake={awake}>
         {(notch) => (
           <div className="canvas canvas-tall">
