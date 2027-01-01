@@ -128,10 +128,12 @@ button {
   cursor: pointer;
 }
 
-/* o toque responde na hora, sem esperar um possível segundo toque */
+/* O toque responde na hora, sem esperar um possível segundo toque. E o foco do
+   teclado, quando puxa a página para cima, para abaixo do menu e não atrás dele. */
 a,
 button {
   touch-action: manipulation;
+  scroll-margin-top: 104px;
 }
 
 .wrap {
