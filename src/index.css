@@ -19,7 +19,8 @@
 :root {
   --page: #ffffff;
   --ink: #111111;
-  --soft: #767676;
+  /* 4,6:1 também sobre --tile */
+  --soft: #6e6e6e;
   --button: #111111;
   --button-ink: #ffffff;
   --tile: #f3f3f3;
@@ -80,6 +81,15 @@
   color-scheme: dark;
 }
 
+/* quem pede mais contraste recebe o cinza e os fios mais fortes; o seletor
+   repetido vence o do tema escolhido */
+@media (prefers-contrast: more) {
+  :root:root:root {
+    --soft: light-dark(#4d4d4d, #bdbdbd);
+    --line: light-dark(#8a8a8a, #858585);
+  }
+}
+
 html {
   background: var(--page);
   color: var(--ink);
@@ -109,7 +119,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--orange-text);
   outline-offset: 4px;
   border-radius: 4px;
 }
