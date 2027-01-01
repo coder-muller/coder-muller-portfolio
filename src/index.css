@@ -229,7 +229,35 @@ button {
   margin-top: clamp(28px, 3vw, 40px);
 }
 
-/* Menu */
+/* Menu: fica no alto da tela, some ao descer e volta ao subir */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--page);
+  box-shadow: 0 1px 0 transparent;
+  transition:
+    transform 0.45s var(--glide),
+    opacity 0.3s,
+    box-shadow 0.3s;
+}
+
+.bar[data-stuck] {
+  box-shadow: 0 1px 0 var(--line);
+}
+
+/* Sai mais rápido do que entra, e com o foco dentro nunca fica escondido. Ele
+   esmaece quase no lugar: se saísse da tela, o foco do teclado puxaria a página. */
+.bar[data-away]:not(:focus-within) {
+  opacity: 0;
+  transform: translateY(-14px);
+  pointer-events: none;
+  transition:
+    transform 0.25s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.2s,
+    box-shadow 0.3s;
+}
+
 .nav {
   position: relative;
   display: flex;
@@ -268,7 +296,7 @@ button {
   transition: color 0.2s;
 }
 
-.nav nav > :active {
+.nav nav > :is(:active, [aria-current]) {
   color: var(--ink);
 }
 
@@ -287,11 +315,13 @@ button {
   border-radius: 10px;
   background: var(--button);
   color: var(--button-ink);
-  translate: 0 -100px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .skip:focus {
-  translate: none;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* Botão de tema: sol e lua trocam de lugar girando */
@@ -349,6 +379,11 @@ button {
   to {
     --wave: var(--wave-end);
   }
+}
+
+/* o menu reaparece ao subir: o começo de cada seção para abaixo dele */
+#work {
+  scroll-margin-top: 104px;
 }
 
 /* Abertura */

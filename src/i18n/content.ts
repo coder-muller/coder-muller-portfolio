@@ -10,6 +10,7 @@ export type Dictionary = {
     menu: string
     work: string
     services: string
+    about: string
     contact: string
     language: string
     themeLight: string
@@ -90,6 +91,7 @@ const pt: Dictionary = {
     menu: 'Seções',
     work: 'Trabalhos',
     services: 'Serviços',
+    about: 'Sobre',
     contact: 'Contato',
     language: 'Switch to English',
     themeLight: 'Ativar modo claro',
@@ -226,6 +228,7 @@ const en: Dictionary = {
     menu: 'Sections',
     work: 'Work',
     services: 'Services',
+    about: 'About',
     contact: 'Contact',
     language: 'Mudar para português',
     themeLight: 'Switch to light mode',
