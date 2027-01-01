@@ -26,7 +26,7 @@ export function Calendar() {
   return (
     <figure className="calendar">
       <Sky mode="behind" over=".window" size={96} reach={330} bleed={[360, 0]} />
-      <div className="stand stand-wide">
+      <div className="stand stand-wide" data-reveal="">
         <CalendarApp />
       </div>
       <Caption text={text.text} href={LINKS.calendar} link={text.link} />
@@ -40,7 +40,7 @@ function Checkout() {
   return (
     <figure>
       <Sky mode="behind" over=".sale-card" size={64} reach={230} bleed={[300, 0]} />
-      <div className="stand stand-tall">
+      <div className="stand stand-tall" data-reveal="">
         <Sale />
       </div>
       <Caption text={text.text} href={LINKS.checkout} link={text.link} />

@@ -518,12 +518,21 @@ figcaption {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px 40px;
-  padding-top: 18px;
+  gap: 14px 40px;
+  padding-top: 26px;
 }
 
 figcaption .named {
   max-width: 36em;
+}
+
+/* o nome do trabalho tem a própria linha, em tamanho de título */
+figcaption .named > h3 {
+  display: block;
+  margin-bottom: 8px;
+  font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 
 .calendar figcaption {
@@ -1516,11 +1525,14 @@ figcaption .named {
   padding-top: clamp(120px, 14vw, 200px);
 }
 
+/* sem caixas: quatro peças na página, separadas só por fios */
 .bento {
+  --tile: var(--page);
+  --sheet: light-dark(#f3f3f3, #1c1d20);
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 20px;
   margin-top: clamp(36px, 4.5vw, 64px);
+  border-bottom: 1px solid var(--line);
 }
 
 .tile {
@@ -1528,9 +1540,13 @@ figcaption .named {
   flex-direction: column;
   gap: 32px;
   min-width: 0;
-  padding: 32px;
-  border-radius: var(--radius);
-  background: var(--tile);
+  padding: 44px 44px 48px 0;
+  border-top: 1px solid var(--line);
+}
+
+.tile:nth-child(even) {
+  padding: 44px 0 48px 44px;
+  border-left: 1px solid var(--line);
 }
 
 .tile-wide {
@@ -2383,8 +2399,36 @@ figcaption .named {
 
   [data-reveal='in'] {
     transition:
-      opacity 0.7s calc(var(--order, 0) * 90ms),
+      opacity 0.5s calc(var(--order, 0) * 90ms),
       transform 1s calc(var(--order, 0) * 90ms) var(--glide);
+    animation: develop 1.15s calc(var(--order, 0) * 90ms) cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  }
+
+  /* o retrato não passa pelos pontos: assenta inteiro */
+  .portrait[data-reveal='in'] {
+    animation: none;
+  }
+}
+
+/* Revelar: o bloco aparece em pontos que crescem até se fechar, como o céu. A
+   máscara só existe durante a animação; depois, o bloco volta a ser inteiro. */
+@property --grain {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 6px;
+}
+
+@keyframes develop {
+  from {
+    --grain: 0px;
+    mask: radial-gradient(circle, #000 var(--grain), transparent calc(var(--grain) + 0.7px)) 0 0 /
+      6px 6px;
+  }
+
+  to {
+    --grain: 4.6px;
+    mask: radial-gradient(circle, #000 var(--grain), transparent calc(var(--grain) + 0.7px)) 0 0 /
+      6px 6px;
   }
 }
 
@@ -2503,10 +2547,12 @@ figcaption .named {
     grid-template-columns: 1fr;
   }
 
-  .tile {
+  .tile,
+  .tile:nth-child(even) {
     grid-column: span 12;
     gap: 26px;
-    padding: 20px 20px 24px;
+    padding: 30px 0 34px;
+    border-left: 0;
   }
 
   .night {
