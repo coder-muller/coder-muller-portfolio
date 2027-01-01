@@ -2,7 +2,6 @@ import { useState, type CSSProperties } from 'react'
 import { LINKS, type Duo as DuoText } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
 import CalendarApp from './CalendarApp'
-import Dither from './Dither'
 import Macbook from './Macbook'
 import Named from './Named'
 import Notch from './Notch'
@@ -25,8 +24,7 @@ export function Calendar() {
   const text = t.work.calendar
   return (
     <figure className="calendar">
-      <div className="canvas canvas-wide">
-        <Dither scene="calendar" />
+      <div className="stand stand-wide">
         <CalendarApp />
       </div>
       <Caption text={text.text} href={LINKS.calendar} link={text.link} />
@@ -39,8 +37,7 @@ function Checkout() {
   const text = t.work.checkout
   return (
     <figure data-reveal="">
-      <div className="canvas canvas-tall">
-        <Dither scene="checkout" />
+      <div className="stand stand-tall">
         <Sale />
       </div>
       <Caption text={text.text} href={LINKS.checkout} link={text.link} />
@@ -56,8 +53,7 @@ function LightNotch() {
     <figure data-reveal="" style={{ '--order': 1 } as CSSProperties}>
       <Notch awake={awake}>
         {(notch) => (
-          <div className="canvas canvas-tall">
-            <Dither scene="notch" />
+          <div className="stand stand-tall">
             <Macbook onOpen={() => setAwake(true)}>{notch}</Macbook>
           </div>
         )}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { EMAIL } from '../i18n/content'
 import { useLocale } from '../i18n/locale'
-import Dither from './Dither'
+import Sky from './Sky'
 
 export default function Contact() {
   const { t } = useLocale()
@@ -24,8 +24,8 @@ export default function Contact() {
 
   return (
     <section id="contact" className="contact">
-      <div className="canvas dusk">
-        <Dither scene="contact" follow />
+      <div className="dusk">
+        <Sky mode="dusk" x={0.72} horizon={0.78} size={124} reach={600} bleed={[160, 0]} />
         <div className="dusk-text" data-reveal="">
           <h2>{t.contact.title[0]}</h2>
           <p className="medium">{t.contact.title[1]}</p>

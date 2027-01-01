@@ -26,7 +26,9 @@ function Tile({
   const reduced = useReduced()
   return (
     <li ref={root} className={`tile tile-${area}`} data-in={inView || reduced || undefined}>
-      <div className="tile-demo">{children({ active: inView && !reduced, still: reduced, seen: inView })}</div>
+      <div className="tile-demo">
+        {children({ active: inView && !reduced, still: reduced, seen: inView })}
+      </div>
       <Named className="medium">{text}</Named>
     </li>
   )
