@@ -184,6 +184,15 @@ button {
   transition: text-decoration-color 0.2s;
 }
 
+/* a seta de quem sai do site */
+.out {
+  display: inline-block;
+  width: 0.7em;
+  margin-left: 0.32em;
+  vertical-align: 0.02em;
+  transition: transform 0.4s var(--glide);
+}
+
 /* alvo de toque maior que o texto */
 .link::after {
   content: '';
@@ -213,6 +222,14 @@ button {
 
 @media (hover: hover) {
   .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .link:hover .out {
+    transform: translate(2px, -2px);
+  }
+
+  .footer a:hover {
     text-decoration-color: currentColor;
   }
 
@@ -2285,10 +2302,13 @@ figcaption .named {
 .footer a {
   display: inline-block;
   padding: 12px 0;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s;
 }
 
 /* o nome de usuário só cabe, e só ajuda, na lista do celular */
-.footer a span {
+.footer .handle {
   display: none;
 }
 
@@ -2413,7 +2433,7 @@ figcaption .named {
     opacity: 0.6;
   }
 
-  .footer a span {
+  .footer .handle {
     display: inline;
     color: var(--soft);
   }

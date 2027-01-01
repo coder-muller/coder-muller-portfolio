@@ -13,6 +13,7 @@ export type Dictionary = {
     about: string
     contact: string
     language: string
+    newTab: string
     themeLight: string
     themeDark: string
   }
@@ -94,6 +95,7 @@ const pt: Dictionary = {
     about: 'Sobre',
     contact: 'Contato',
     language: 'Switch to English',
+    newTab: 'abre em nova aba',
     themeLight: 'Ativar modo claro',
     themeDark: 'Ativar modo escuro',
   },
@@ -232,6 +234,7 @@ const en: Dictionary = {
     about: 'About',
     contact: 'Contact',
     language: 'Mudar para português',
+    newTab: 'opens in a new tab',
     themeLight: 'Switch to light mode',
     themeDark: 'Switch to dark mode',
   },

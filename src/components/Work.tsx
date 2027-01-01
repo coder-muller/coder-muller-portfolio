@@ -6,15 +6,16 @@ import Dither from './Dither'
 import Macbook from './Macbook'
 import Named from './Named'
 import Notch from './Notch'
+import Out from './Out'
 import Sale from './Sale'
 
 function Caption({ text, href, link }: { text: DuoText; href: string; link: string }) {
   return (
     <figcaption>
       <Named className="body">{text}</Named>
-      <a href={href} target="_blank" rel="noopener noreferrer" className="link">
+      <Out href={href} className="link" arrow>
         {link}
-      </a>
+      </Out>
     </figcaption>
   )
 }

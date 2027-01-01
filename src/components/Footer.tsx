@@ -1,4 +1,5 @@
 import { socials } from '../i18n/content'
+import Out from './Out'
 
 export default function Footer() {
   return (
@@ -6,10 +7,10 @@ export default function Footer() {
       <ul>
         {socials.map((s) => (
           <li key={s.label}>
-            <a href={s.href} target="_blank" rel="noopener noreferrer">
+            <Out href={s.href}>
               {s.label}
-              <span>{s.handle}</span>
-            </a>
+              <span className="handle">{s.handle}</span>
+            </Out>
           </li>
         ))}
       </ul>
