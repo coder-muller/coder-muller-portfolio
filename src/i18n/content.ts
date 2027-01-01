@@ -59,7 +59,7 @@ export type Dictionary = {
     }
   }
   about: { photo: string; text: Duo; body: string; facts: [string, string][] }
-  contact: { title: Duo; write: string; copied: string }
+  contact: { title: Duo; write: string; copy: string; copied: string }
 }
 
 export const EMAIL = 'guilhermecoelhomuller@gmail.com'
@@ -213,6 +213,7 @@ const pt: Dictionary = {
       'Conte o que a sua empresa precisa e eu respondo com uma proposta.',
     ],
     write: 'Escrever para mim',
+    copy: 'Copiar email',
     copied: 'Email copiado',
   },
 }
@@ -347,6 +348,7 @@ const en: Dictionary = {
   contact: {
     title: ['Let’s talk.', 'Tell me what your company needs and I’ll reply with a proposal.'],
     write: 'Write to me',
+    copy: 'Copy email',
     copied: 'Email copied',
   },
 }

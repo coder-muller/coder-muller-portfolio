@@ -2178,6 +2178,91 @@ figcaption .named {
   }
 }
 
+/* Copiar o email: o endereço dá lugar ao aviso sem mudar de largura, e as duas
+   folhas viram um visto */
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+}
+
+.copy-text {
+  display: grid;
+  text-align: left;
+}
+
+.copy-text > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.25s,
+    transform 0.45s var(--glide);
+}
+
+.copy-text > :first-child {
+  text-decoration: underline 1px color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 5px;
+  transition:
+    opacity 0.25s,
+    transform 0.45s var(--glide),
+    text-decoration-color 0.2s;
+}
+
+.copy-text > :last-child,
+.copy[data-copied] .copy-text > :first-child {
+  opacity: 0;
+}
+
+.copy-text > :last-child {
+  transform: translateY(7px);
+}
+
+.copy[data-copied] .copy-text > :first-child {
+  transform: translateY(-7px);
+}
+
+.copy[data-copied] .copy-text > :last-child {
+  opacity: 1;
+  transform: none;
+}
+
+/* à esquerda, o ícone fica junto do texto nos dois estados */
+.copy svg {
+  flex: none;
+  order: -1;
+  width: 18px;
+  opacity: 0.7;
+}
+
+.copy-sheets {
+  transform-origin: 10px 10px;
+  transition:
+    opacity 0.2s,
+    scale 0.35s var(--glide);
+}
+
+.copy-done {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.2s;
+}
+
+.copy[data-copied] .copy-sheets {
+  opacity: 0;
+  scale: 0.6;
+}
+
+.copy[data-copied] .copy-done {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s 0.1s ease-out;
+}
+
+@media (hover: hover) {
+  .copy:hover .copy-text > :first-child {
+    text-decoration-color: currentColor;
+  }
+}
+
 .dusk :focus-visible {
   outline-color: #ffffff;
 }
