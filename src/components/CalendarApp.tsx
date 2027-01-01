@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMedia } from '../hooks/useMedia'
+import { usePaused } from '../hooks/useReduced'
 import { useLocale } from '../i18n/locale'
 
 const PAGE = '/calendar/index.html'
@@ -15,6 +16,8 @@ export default function CalendarApp() {
   const phone = useMedia('(max-width: 767px)')
   const root = useRef<HTMLDivElement>(null)
   const app = useRef<HTMLDivElement>(null)
+  const frame = useRef<HTMLIFrameElement>(null)
+  const paused = usePaused()
   const [load, setLoad] = useState(false)
   const [ready, setReady] = useState(false)
 
@@ -42,6 +45,15 @@ export default function CalendarApp() {
     window.addEventListener('message', listen)
     return () => window.removeEventListener('message', listen)
   }, [])
+
+  // a pausa do rodapé chega ao cursor lá dentro (ver calendar/demo.ts)
+  useEffect(() => {
+    if (!ready) return
+    frame.current?.contentWindow?.postMessage(
+      paused ? 'calendar-pause' : 'calendar-play',
+      location.origin,
+    )
+  }, [paused, ready])
 
   useEffect(() => {
     if (phone) return
@@ -92,7 +104,7 @@ export default function CalendarApp() {
               />
             </svg>
           </p>
-          {load && <iframe src={PAGE} title={t.work.calendar.alt} tabIndex={-1} />}
+          {load && <iframe ref={frame} src={PAGE} title={t.work.calendar.alt} tabIndex={-1} />}
         </div>
       </div>
     </div>

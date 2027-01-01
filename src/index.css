@@ -2293,6 +2293,38 @@ figcaption .named {
   padding: 16px 0 20px;
 }
 
+/* pausa as demonstrações; quem já pediu menos movimento não precisa dela */
+.pause {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 0;
+  font-weight: 500;
+  color: var(--soft);
+  transition: color 0.2s;
+}
+
+.pause svg {
+  width: 13px;
+}
+
+.pause:active {
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .pause:hover {
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pause {
+    display: none;
+  }
+}
+
 .footer ul {
   display: flex;
   gap: 24px;
@@ -2431,6 +2463,12 @@ figcaption .named {
 
   .footer a:active {
     opacity: 0.6;
+  }
+
+  .pause {
+    min-height: 60px;
+    padding: 0;
+    font-size: 1.0625rem;
   }
 
   .footer .handle {

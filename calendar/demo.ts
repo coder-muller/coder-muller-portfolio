@@ -12,7 +12,19 @@ const PROJECT_EVENTS = [
 ]
 const TITLE = 'Reunião com Casa Verde'
 
-const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
+// O portfólio pode pausar o roteiro: ele para na próxima espera e segue dali.
+let paused = false
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin) return
+  if (e.data === 'calendar-pause') paused = true
+  if (e.data === 'calendar-play') paused = false
+})
+const wait = async (ms: number) => {
+  await sleep(ms)
+  while (paused) await sleep(200)
+}
 const frame = () => new Promise<number>((done) => requestAnimationFrame(done))
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 

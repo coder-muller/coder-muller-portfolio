@@ -61,6 +61,7 @@ export type Dictionary = {
   }
   about: { photo: string; text: Duo; body: string; facts: [string, string][] }
   contact: { title: Duo; write: string; copy: string; copied: string }
+  footer: { pause: string; play: string }
 }
 
 export const EMAIL = 'guilhermecoelhomuller@gmail.com'
@@ -218,6 +219,7 @@ const pt: Dictionary = {
     copy: 'Copiar email',
     copied: 'Email copiado',
   },
+  footer: { pause: 'Pausar animações', play: 'Retomar animações' },
 }
 
 const en: Dictionary = {
@@ -354,6 +356,7 @@ const en: Dictionary = {
     copy: 'Copy email',
     copied: 'Email copied',
   },
+  footer: { pause: 'Pause animations', play: 'Resume animations' },
 }
 
 export const dictionaries: Record<Locale, Dictionary> = { pt, en }
